@@ -1,99 +1,13 @@
 <!doctype html>
-<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>葉讀 · Code Reader</title>
-<style>
-*{box-sizing:border-box}body{--bg:#f6f6ef;--ink:#162f2d;--mut:#596d68;--paper:#fff;--line:#dee4dd;--green:#006959;--pale:#ddede4;--gold:#ffdc87;margin:auto;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}
-body.dark{--bg:#101c1c;--ink:#e3efeb;--mut:#aac2bb;--paper:#1b2a29;--line:#334742;--green:#8fdbba;--pale:#29463d;color-scheme:dark}
-header,nav{background:var(--paper);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line)}.bar,main,nav{max-width:860px;margin:auto;padding:0 18px}.bar,nav,.row{display:flex;align-items:center;gap:6px}.bar{height:60px}.grow{flex:1;min-width:0}strong{font-weight:700}button,input,select{font:inherit;color:inherit;min-height:44px;background:none;border:none;border-radius:12px;cursor:pointer;padding:8px 11px}button:hover,.active,mark{background:var(--pale);color:var(--green)}button:active{transform:scale(.98)}.logo{display:flex;align-items:center;gap:9px;padding:0;font-size:20px;font-weight:800}.logo i{width:28px;height:28px;border-radius:18px 3px;background:var(--green);position:relative}.logo i:after{content:"";position:absolute;inset:13px 4px;height:2px;background:var(--paper);transform:rotate(-45deg)}
-main{padding-top:22px;padding-bottom:120px}.hero{background:#104c43;color:white;border-radius:22px;padding:24px;position:relative;overflow:hidden;isolation:isolate}.hero:after{content:"";position:absolute;width:220px;height:220px;right:-58px;top:-22px;background:repeating-radial-gradient(ellipse at 80% 20%,transparent 0 12px,#9de4b838 13px 14px);border-radius:60% 5%;transform:rotate(-18deg);z-index:-1}.hero small{color:#bfe3d4;letter-spacing:2px}.hero button{background:var(--gold);color:#203c35;font-weight:bold;padding:9px 18px}.hero p{margin:6px 0 18px;font-size:14px;color:#daede4}h1{font-size:1.6em;line-height:1.4;margin:10px 0}h2{font-size:1.22em;margin:26px 0 12px}small,.sub{font-size:13px;color:var(--mut)}.box{border:1px solid var(--line);background:var(--paper);border-radius:16px;overflow:hidden}.item{width:100%;display:flex;align-items:center;text-align:left;gap:12px;border-radius:0;padding:14px;border-bottom:1px solid var(--line)}.item:last-child{border:0}.num{font:600 13px monospace;background:var(--pale);color:var(--green);padding:10px 7px;border-radius:9px;min-width:36px;text-align:center}.item small{display:block;margin-top:3px}.tabs{display:flex;overflow:auto;gap:5px;margin:12px 0;white-space:nowrap}.tabs button{font-size:14px}.search{width:100%;background:var(--paper);border:1px solid var(--line);padding:12px 14px;cursor:text}nav{position:fixed;bottom:0;top:auto;left:0;right:0;border-top:1px solid var(--line);justify-content:space-around;padding:7px 6px calc(7px + env(safe-area-inset-bottom));gap:0}nav:empty{display:none}nav button{font-size:14px;padding:8px;flex:1}#progress{background:var(--green);height:3px;width:0}
-article{font-size:var(--size,17px);line-height:1.9}article h2{color:var(--green);border-top:1px solid var(--line);padding-top:18px}article h3{font-size:1.08em}article p{margin:12px 0}article code{background:var(--pale);color:var(--green);padding:2px 5px;border-radius:5px;font-size:.9em}a{color:var(--green);text-underline-offset:3px;cursor:pointer;text-decoration:underline}blockquote{margin:14px 0;padding:10px 16px;background:var(--pale);border-left:3px solid var(--green)}.scroll{overflow:auto}table{border-collapse:collapse;background:var(--paper);font-size:.88em;width:100%}td,th{border:1px solid var(--line);padding:8px;text-align:left;min-width:7em}th{background:var(--pale)}
-pre{background:#152c30;color:#e0efec;padding:14px 10px;border-radius:14px;overflow:auto;font: .82em/1.75 Consolas,monospace;tab-size:2;white-space:pre-wrap;overflow-wrap:anywhere}.wide pre{white-space:pre}.line{display:flex;scroll-margin-top:90px}.line i{min-width:3.8em;color:#92ada8;user-select:none;font-style:normal;text-align:right;padding-right:1em}.line b{color:#ffcf88}.line em{color:#86d4bf}.line.hit{background:#425744}h1,h2,h3,h4{scroll-margin-top:82px}select{max-width:100%;background:var(--pale)}.tools{flex-wrap:wrap;font-size:14px}.tools input{width:84px;border:1px solid var(--line)}.action{background:var(--green);color:var(--paper)}.end{margin:22px auto;display:block}#notice{color:var(--mut);font-size:14px}
-</style>
-<header><div class="bar"><button class="logo" onclick="go('home')"><i></i>葉讀</button><span class="grow"></span><button onclick="size(-1)">A−</button><button onclick="size(1)">A＋</button><button id="theme" onclick="night()">深色</button></div><div id="progress"></div></header>
-<main id="page"></main><nav id="nav"></nav><input type="file" id="file" accept=".json" hidden>
-<script>
-const $=id=>document.getElementById(id), page=$('page'), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-const embedded=null;
-let trail=[];let data=embedded,files=[],plan=[],current=-1,tab='home',filter='全部',query='',key='',prefs={}
-function read(k){try{return JSON.parse(localStorage.getItem(k))}catch{}}
-function save(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
-function size(n){prefs.size=Math.min(26,Math.max(14,(prefs.size||17)+n));document.body.style.setProperty('--size',prefs.size+'px');save()}
-function night(toggle=true){if(toggle)prefs.dark=!prefs.dark;document.body.classList.toggle('dark',!!prefs.dark);$('theme').textContent=prefs.dark?'淺色':'深色';save()}
-function init(d){
- data=d;files=d?.files||[];plan=d?.plan||[];key='leaf.'+(d?.id||'start');prefs=read(key)||{stars:[],done:[],pos:{}}
- size(0);night(false);go('home')
-}
-function valid(d){return d&&/^[a-f0-9]{12}$/.test(d.id)&&Array.isArray(d.files)&&d.files.length&&d.files.every(f=>typeof f.path==='string'&&typeof f.text==='string')&&Array.isArray(d.plan)&&d.plan.every(i=>Number.isInteger(i)&&d.files[i])}
-$('file').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!valid(d))throw Error();init(d);if(confirm('要在這台裝置保留教材，方便下次開啟嗎？共用裝置請選取消。')){try{localStorage.setItem('leaf.book',JSON.stringify(d))}catch{alert('無法儲存，下次請重新匯入')}}else{try{localStorage.removeItem('leaf.book')}catch{}}}catch{alert('請選取葉讀教材 JSON 檔')}e.target.value=''}
-function remember(){if(current>=0){prefs.pos[current]=scrollY;save()}}
-window.addEventListener('pagehide',remember)
-function title(i){return files[i].path.split('/').pop().replace(/\.md$/i,'').replace(/^\d+_/,'').replaceAll('_',' ')}
-function kind(i){return files[i].path.endsWith('.cs')?'C#':files[i].path.endsWith('.ts')?'TS':'文件'}
-function item(i,n,excerpt=''){return '<button class="item" onclick="openDoc('+i+')"><span class="num">'+(prefs.done.includes(i)?'✓':n||kind(i))+'</span><span class="grow"><strong>'+esc(title(i))+'</strong><small>'+esc(excerpt||files[i].path.split('/').slice(0,-1).join(' / ')||'教材入口')+'</small></span>'+(prefs.stars.includes(i)?'★':'›')+'</button>'}
-function menu(){$('nav').innerHTML=Object.entries({home:'導讀',all:'全部檔案',search:'搜尋',stars:'書籤'}).map(([k,v])=>'<button class="'+(tab===k?'active':'')+'" onclick="go(\''+k+'\')">'+v+'</button>').join('')}
-const loadButton='<button onclick="$(\'file\').click()">匯入教材</button>'
-function go(t){
- remember();trail=[];current=-1;tab=t;menu();window.scrollTo(0,0)
- if(!files.length){page.innerHTML='<div class="hero"><small>LEAF / CODE READER</small><h1>把程式碼帶著讀</h1><p>從教學跳到原始碼，接著上次的進度讀。</p>'+loadButton+'</div><h2>第一次使用</h2><div class="box"><div class="item">01　準備教材 JSON 檔</div><div class="item">02　在核准的裝置上選取檔案</div><div class="item">03　從導讀開始，或搜尋方法名稱</div></div><p id="notice">教材只在這台裝置處理。可選擇是否儲存於瀏覽器。</p>';$('nav').innerHTML='';return}
- let last=files[prefs.last]?prefs.last:plan[0]??0
- if(t==='home'){page.innerHTML='<div class="hero"><small>LEAF / STUDY GUIDE</small><h1>'+esc(title(last))+'</h1><p>'+files.length+' 份檔案　·　導讀已完成 '+plan.filter(i=>prefs.done.includes(i)).length+' / '+plan.length+'</p><button onclick="openDoc('+last+')">'+(files[prefs.last]?'繼續閱讀':'開始學習')+'　→</button></div><h2>建議閱讀順序</h2><div class="box">'+plan.map((i,n)=>item(i,String(n+1).padStart(2,'0'))).join('')+'</div><p class="sub">依教材建議排序。讀完一篇後，可在文末標記完成。</p>'+loadButton+(!embedded?'<button onclick="forget()">移除本機教材與進度</button>':'');return}
- page.innerHTML='<h1>'+({all:'全部檔案',search:'全文搜尋',stars:'我的書籤'})[t]+'</h1>'+(t==='search'?'<input class="search" id="q" type="search" placeholder="搜尋檔名、方法或內文" oninput="query=this.value;list()">':'')+'<div class="tabs" id="tabs"></div><div id="results"></div>'
- if(t==='search'){$('q').value=query;$('q').focus()}list()
-}
-function forget(){if(confirm('清除目前教材和閱讀進度？')){localStorage.removeItem('leaf.book');localStorage.removeItem(key);init(null)}}
-function list(){
- let q=tab==='search'?query.trim().toLowerCase():'',r=[]
- $('tabs').innerHTML=['全部','文件','C#','TS'].map(k=>'<button class="'+(filter===k?'active':'')+'" onclick="filter=this.textContent;list()">'+k+'</button>').join('')
- files.forEach((f,i)=>{if(filter!=='全部'&&kind(i)!==filter||tab==='stars'&&!prefs.stars.includes(i))return
- let at=q?f.text.toLowerCase().indexOf(q):-1
- if(q&&at<0&&!f.path.toLowerCase().includes(q))return
- r.push(item(i,null,at<0?'':f.text.slice(Math.max(0,at-18),at+56)))})
- $('results').innerHTML='<p class="sub">'+r.length+' 份檔案</p><div class="box">'+r.join('')+'</div>'+(r.length?'':'<p>沒有符合的檔案，請試試其他分類或關鍵字。</p>')
-}
-
-function resolve(path){
- try{path=decodeURIComponent(path)}catch{}
- let parts=files[current].path.split('/').slice(0,-1)
- for(let x of path.split('/'))if(x==='..')parts.pop();else if(x&&x!=='.')parts.push(x)
- let j=files.findIndex(f=>f.path===parts.join('/')||f.path===path)
- if(j<0){let matches=files.map((f,i)=>f.path.endsWith('/'+path.split('/').pop())?i:-1).filter(i=>i>=0);if(matches.length===1)j=matches[0]}
- return j
-}
-function inline(s){return esc(s).replace(/\x60([^\x60]+)\x60|\[([^\]]+)\]\(([^)]+)\)|\*\*(.+?)\*\*/g,(m,c,label,path,b)=>{
- if(b)return '<strong>'+b+'</strong>'
- let j=resolve((path||c).split('#')[0]),v=c?'<code>'+c+'</code>':label
- return j<0?v:'<a role="button" tabindex="0" onclick="openDoc('+j+')">'+v+'</a>'
-})}
-function code(s,number=false){return '<pre>'+s.split('\n').map((l,i)=>'<span class="line" '+(number?'id="L'+(i+1)+'"':'')+'>'+(number?'<i>'+(i+1)+'</i>':'')+'<span>'+(esc(l).replace(/(\/\/.*|".*?")|\b(public|private|class|return|var|int|void|using|namespace|new|if|else|foreach|in|string|bool|static|async|await|const|let|export|null|true|false|try|catch|throw|get|set)\b/g,(m,a)=>a?'<em>'+a+'</em>':'<b>'+m+'</b>')||' ')+'</span></span>').join('')+'</pre>'}
-function markdown(s){
- let lines=s.split('\n'),out='',cells=l=>l.trim().replace(/^\||\|$/g,'').split('|')
- for(let n=0;n<lines.length;n++){
- let l=lines[n],h=l.match(/^(#{1,6})\s+(.+)/)
- if(/^\s*\x60{3}/.test(l)){let block=[];while(++n<lines.length&&!/^\s*\x60{3}/.test(lines[n]))block.push(lines[n]);out+=code(block.join('\n'))}
- else if(h){let tag='h'+Math.min(4,h[1].length);out+='<'+tag+'>'+inline(h[2])+'</'+tag+'>'}
- else if(l.includes('|')&&/^\s*\|?\s*:?-{2,}/.test(lines[n+1]||'')){
- let row=(v,t)=>'<tr>'+cells(v).map(x=>'<'+t+'>'+inline(x)+'</'+t+'>').join('')+'</tr>'
- out+='<div class="scroll"><table>'+row(l,'th');n++;while(lines[n+1]?.includes('|'))out+=row(lines[++n],'td');out+='</table></div>'}
- else if(l.startsWith('>'))out+='<blockquote>'+inline(l.slice(1))+'</blockquote>'
- else if(l.trim())out+='<p>'+inline(l.replace(/^\s*[-*] /,'• '))+'</p>'
- }return out
-}
-function toggle(type){let a=prefs[type],k=a.indexOf(current);if(k<0)a.push(current);else a.splice(k,1);save();labels()}
-function labels(){$('star').textContent=prefs.stars.includes(current)?'★ 已收藏':'☆ 收藏';$('done').textContent=prefs.done.includes(current)?'✓ 已完成':'標記完成'}
-function jump(el){if(!el)return;document.querySelector('.hit')?.classList.remove('hit');el.classList.add('hit');el.scrollIntoView({block:'center'})}
-function backDoc(){if(!trail.length)return go(tab);remember();current=-1;openDoc(trail.pop())}
-function openDoc(i){
- remember();if(current>=0&&current!==i)trail.push(current);current=i;prefs.last=i;save();let f=files[i],md=kind(i)==='文件',n=plan.indexOf(i),next=plan[n+1],s=f.text.replace(/\r\n?/g,'\n')
- page.innerHTML='<div class="row tools"><button onclick="backDoc()">‹ 返回</button><span class="grow"></span><button id="star" onclick="toggle(\'stars\')"></button>'+(md?'':'<button onclick="page.classList.toggle(\'wide\')">切換換行</button>')+'</div><div class="sub">'+esc(f.path)+'</div>'+(md?'<select id="toc" aria-label="章節" onchange="if(this.value)jump(heads[+this.value]);this.value=\'\'"><option value="">跳至章節</option></select>':'<h1>'+esc(title(i))+'</h1><form class="tools row" onsubmit="event.preventDefault();jump($(\'L\'+$(\'line\').value))"><input id="line" type="number" placeholder="行號" min="1" max="'+s.split('\n').length+'" required><button>跳至該行</button></form>')+'<article>'+(md?markdown(s):code(s,true))+'</article><button id="done" class="action end" onclick="toggle(\'done\')"></button>'+(n>=0&&next!=null?'<h2>下一篇</h2><div class="box">'+item(next)+'</div>':'')
- labels();window.heads=page.querySelectorAll('article h1,article h2,article h3,article h4')
- if(md)heads.forEach((h,k)=>$('toc').add(new Option(h.textContent,k)))
- window.scrollTo(0,prefs.pos[i]||0)
- if(tab==='search'&&query.trim()&&!trail.length){
- let w=document.createTreeWalker(page.querySelector('article'),NodeFilter.SHOW_TEXT),node
- while(node=w.nextNode()){let a=node.data.toLowerCase().indexOf(query.trim().toLowerCase());if(a<0)continue;let part=node.splitText(a);part.splitText(Math.min(part.length,query.trim().length));let mark=document.createElement('mark');part.replaceWith(mark);mark.append(part);jump(mark);break}
- }
-}
-window.onscroll=()=>{$('progress').style.width=(100*scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))+'%'}
-let cache=read('leaf.book');init(embedded||(valid(cache)?cache:null))
-</script></html>
+<html lang="zh-Hant-TW"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1011">
+<meta name="description" content="流亡黯道 2 女巫昇華巫妖，靈魂吸取與瘟疫開荒攻略。六章路線、永久獎勵、技能串法、天賦與終局輿圖。">
+<title>巫妖開荒指南 · 流亡者手札</title>
+<link rel="icon" href="./art/mark.svg">
+<link rel="stylesheet" href="./style.css">
+<link rel="preload" href="./art/lich.webp" as="image">
+</head><body><exile-guide></exile-guide>
+<noscript>請啟用 JavaScript 閱讀攻略。</noscript>
+<script type="module" src="./guide.js"></script></body></html>

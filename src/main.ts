@@ -1,0 +1,133 @@
+import {branches,stages,allocated,validate} from './paths';
+import {Component, HostListener, Input, signal} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {db, nav, chapters, refs, build, atlas, treeRepo} from './data';
+import {gems, combos, passives, ascend, gear} from './guide';
+
+const paths: Record<string,string> = {
+ book:'M12 6C9 4 6 3 2 4V19Q7 18 12 21Q17 18 22 19V4Q17 3 12 6V21M5 8L9 9M15 9L19 8',
+ gem:'M12 2 19 6 21 15 12 22 3 15 5 6ZM5 6 12 9 19 6M12 9V22M5 6 8 14 12 22 16 14 19 6M8 14 12 9 16 14',
+ tree:'M10 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M2 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M18 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 6V10L5 16M12 10 19 16M12 10V21M3 8 6 8 9 12M21 8 18 8 15 12M6 18 12 21 18 18',
+ shield:'M12 2Q17 5 21 5C21 14 19 18 12 22C5 18 3 14 3 5Q7 5 12 2ZM12 6V18L16 11 12 6 8 11 12 18',
+ cup:'M6 3H18V8Q18 14 12 16Q6 14 6 8ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 16V20M8 21H16',
+ link:'M9 15 15 9M10 8 14 4A4.3 4.3 0 0 1 20 10L16 14M8 10 4 14A4.3 4.3 0 0 0 10 20L14 16',
+ map:'M2 5 8 3 16 6 22 3V19L16 21 8 18 2 21ZM8 3V18M16 6V21',
+ search:'M18 10a7.5 7.5 0 1 0-15 0A7.5 7.5 0 1 0 18 10M16 16 22 22',
+ menu:'M2 6H22M2 12H22M2 18H22', x:'M5 5 19 19M19 5 5 19',
+ right:'M4 12H20M14 6 20 12 14 18', next:'M9 5 16 12 9 19',
+ check:'M4 12 10 18 21 6',out:'M6 18 19 5M7 5H19V17',
+ star:'M12 1 15 9 23 12 15 15 12 23 9 15 1 12 9 9ZM12 9V15M9 12H15',
+ compass:'M22 12a10 10 0 1 0-20 0a10 10 0 1 0 20 0M17 7 14 14 7 17 10 10ZM10 10 14 14',
+ reset:'M3 4V10H9M3 10A9 9 0 1 1 4 16'
+};
+@Component({selector:'ic',template:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path [attr.d]="paths[name]"/></svg>'})
+class Icon { @Input() name=''; paths=paths }
+@Component({selector:'exile-guide',imports:[Icon],templateUrl:'./guide.html'})
+class App {
+ nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
+ passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
+ branches=branches;stages=stages;allocated=allocated;stage=0; valid=signal(true);
+ page='home'; index=-1; anchor=''; drawer=false; query=''; local=true;
+ key='exile-codex.1.0'; done=new Set<string>(); last=0;
+ status=signal(''); stats=signal<Record<string,string>>({}); busy=signal(false);
+ entries=[
+  ...chapters.flatMap((c,i)=>[
+   ['act'+i,c.label,c.title,c.focus+' '+c.lv],
+   ...c.steps.map(([name,desc,b],j)=>['act'+i+'/step'+j,c.label,name,desc+' '+(b??'')]),
+   ['act'+i+'/kit',c.label,'配裝與天賦',c.gear+c.talent]
+  ]),
+  ...gems.map((g,i)=>['skills/g'+i,'技能',g[0],g.join(' ')]),
+  ...gear.map((g,i)=>['gear/e'+i,'裝備',g[0],g.join(' ')]),
+  ...[...passives,...ascend].map((g,i)=>['passives/p'+i,'天賦',g[0],g.join(' ')]),
+  ...nav.map(n=>[n[0],'導覽',n[1],''])
+ ];
+ get results(){
+   const q=this.query.toLowerCase().trim();
+   return q?this.entries.filter(e=>e.slice(1).join(' ').toLowerCase().includes(q)):this.entries.filter(e=>['act0/step4','skills/g0','passives/p6','rewards','gear','act6'].includes(e[0]));
+ }
+ get c(){return chapters[this.index]}
+ get current(){return nav.find(n=>n[0]===this.page) || []}
+ get complete(){return chapters.filter((c,i)=>this.count(i)===c.steps.length).length}
+ get resume(){return this.count(this.last)<chapters[this.last].steps.length?this.last:Math.max(0,chapters.findIndex((c,i)=>this.count(i)<c.steps.length))}
+ get resumeLink(){const i=this.resume;return '#act'+i+(this.count(i)&&this.complete<8?'/step'+chapters[i].steps.findIndex((_,j)=>!this.has(i,j)):'')}
+ constructor(){
+   try{
+    const s=JSON.parse(localStorage.getItem(this.key)||'{}');
+    if(Array.isArray(s.done))this.done=new Set(s.done);
+    if(Number.isInteger(s.last)&&chapters[s.last])this.last=s.last;
+   }catch{this.local=false}
+   this.route();
+ }
+ @HostListener('window:hashchange') route(){
+   const [p,a]=location.hash.slice(1).split('/');
+   this.index=/^act[0-7]$/.test(p)?Number(p[3]):-1;
+   this.page=this.c?p:nav.some(n=>n[0]===p)?p:'home';
+   this.drawer=false;this.anchor=a||'';
+   if(this.page==='passives'&&/^p[0-9]$/.test(this.anchor))this.stage=+this.anchor.slice(1);
+   if(this.c){this.last=this.index;this.save()}
+   document.title=(this.c?.title||this.current[1])+' · 巫妖開荒指南';
+   if(this.page==='passives'&&!this.status())this.sync();
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{
+     const el=a?document.getElementById(a):null;
+     if(el)el.scrollIntoView({block:'center'});else window.scrollTo(0,0);
+   }));
+ }
+ @HostListener('document:click',['$event']) follow(ev:MouseEvent){
+   const a=(ev.target as HTMLElement).closest('a');
+   if(a?.hash&&a.origin===location.origin){this.drawer=false;if(a.hash===location.hash)this.route()}
+ }
+ @HostListener('document:keydown',['$event']) keys(e:KeyboardEvent){
+   if(e.key==='Escape')this.drawer=false;
+   if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')||(e.key==='/'&&!(e.target instanceof HTMLInputElement))){ e.preventDefault();this.search() }
+ }
+ chooseFirst(find:HTMLDialogElement,event:Event){
+   if((event as KeyboardEvent).isComposing)return;
+   const r=this.results[0]; if(!r)return;
+   event.preventDefault();find.close();
+   if(location.hash==="#"+r[0])this.route();else location.hash=r[0];
+ }
+ search(){
+   this.drawer=false;this.query='';
+   const dialog=document.querySelector('dialog')!;
+   dialog.showModal();dialog.querySelector('input')!.focus();
+ }
+ save(){try{localStorage.setItem(this.key,JSON.stringify({done:[...this.done],last:this.last}))}catch{this.local=false}}
+ has(i:number,j:number){return this.done.has(i+'-'+j)}
+ count(i:number){return chapters[i].steps.filter((_,j)=>this.has(i,j)).length}
+ toggle(i:number,j:number){const k=i+'-'+j;this.has(i,j)?this.done.delete(k):this.done.add(k);this.last=i;this.save()}
+ reset(){this.done.clear();this.last=0;this.save()}
+ scene(i:number){return (i%2)*100+'% '+Math.floor(i/2)*100/3+'%'}
+ sprite(i:number){return (i%3)*50+'% '+Math.floor(i/3)*50+'%'}
+ url(name:string){return db+name.replaceAll(' ','_')}
+ async sync(){
+   if(this.busy())return;
+   this.busy.set(true);this.status.set('正在比對 GGG 公開天賦資料…');
+   try{
+     const api='https://api.github.com/repos/grindinggear/poe2-skilltree-export';
+     const controller=new AbortController(), signal=controller.signal;
+     const timer=setTimeout(()=>controller.abort(),18000);
+     try{
+       const meta=await fetch(api+'/commits?path=data.json&per_page=1',{signal});
+       if(!meta.ok)throw Error();
+       const [rev]=await meta.json();
+       if(!/^[0-9a-f]{40}$/.test(rev.sha))throw Error();
+       const stamp=rev.commit.committer.date.slice(0,10);
+       const file=await fetch(api+'/contents/data.json?ref='+rev.sha,{headers:{Accept:'application/vnd.github.raw+json'},signal});
+       if(!file.ok)throw Error();
+       const data=await file.json();
+       this.valid.set(validate(data.nodes));
+       const nodes=Object.values(data.nodes) as {name:string,stats?:string[]}[];
+       const resolved:Record<string,string>={};
+       for(const [,name] of [...passives,...ascend]){
+         const n=nodes.find(n=>n?.name===name&&Array.isArray(n.stats)&&n.stats.length);
+         if(n?.stats)resolved[name]=n.stats.join(' · ').replace(/\[([^\]|]+)\|([^\]]+)\]/g,'$2').replace(/[\[\]]/g,'');
+       }
+       if(!Object.keys(resolved).length)throw Error();
+       this.stats.set(resolved);
+       this.status.set('GGG 天賦表更新於 '+stamp+'，已比對 '+Object.keys(resolved).length+' / 14 個節點。');
+     }finally{clearTimeout(timer)}
+   }catch{this.status.set(Object.keys(this.stats()).length?'更新失敗，保留上次比對。':'暫時無法讀取官方天賦表，以下為 1.0 攻略。')}
+   finally{this.busy.set(false)}
+ }
+}
+bootstrapApplication(App).catch(console.error);

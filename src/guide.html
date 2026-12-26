@@ -1,0 +1,160 @@
+<header class="mobile"><button aria-label="開啟側欄" (click)="drawer=true"><ic name="menu"/></button><a href="#home"><img src="./art/mark.svg" alt="">流亡者手札</a><button aria-label="搜尋" (click)="search()"><ic name="search"/></button></header>
+@if(drawer){<button class="scrim" aria-label="關閉側欄" (click)="drawer=false"></button>}
+<aside [class.show]="drawer">
+ <a class="brand" href="#home"><img src="./art/mark.svg" alt=""><div>流亡者手札<small>EXILE'S CODEX</small></div></a>
+ <button class="search" (click)="search()"><ic name="search"/>搜尋攻略<kbd>Ctrl K</kbd></button>
+ <nav aria-label="攻略目錄">
+  @for(n of nav.slice(0,5);track n[0]){
+   <a [href]="'#'+n[0]" [class.selected]="page===n[0]"><ic [name]="n[2]"/>{{n[1]}}</a>
+  }
+  <div class="sub">章節速查</div>
+  @for(ch of chapters;track ch.title;let i=$index){
+   <a class="jump" [class.selected]="index===i" [href]="'#act'+i">
+   <span class="num" [class.finished]="count(i)===ch.steps.length">@if(count(i)===ch.steps.length){<ic name="check"/>}@else if(i<6){{{['I','II','III','IV','V','VI'][i]}}}@else{<ic [name]="i===6?'compass':'star'"/>}</span>
+   {{ch.title}}<small>Lv. {{ch.lv}}</small></a>
+  }
+ </nav>
+ <div class="sidefoot"><a href="#sources"><ic name="link"/>攻略來源<ic name="next"/></a><div>POE 2　·　1.0 版攻略</div></div>
+</aside>
+<main [attr.inert]="drawer?'':null">
+@if(page==='home'){
+ <section class="hero">
+  <div class="eyebrow"><span class="line"></span>PATH OF EXILE II</div>
+  <h1>巫妖開荒指南</h1>
+  <div class="pair"><a href="#skills/g0"><i class="sprite"></i>靈魂吸取</a><b>×</b><a href="#skills/g1"><i class="sprite" [style.backgroundPosition]="sprite(1)"></i>瘟疫</a><span>Lv. 1 – 100</span></div>
+  <div class="actions"><a class="btn primary" [href]="resumeLink">{{done.size?(complete===8?'重溫攻略':'繼續攻略'):'開始攻略'}}<ic name="right"/></a>
+   <a href="#passives" class="btn"><ic name="tree"/>天賦路線</a></div>
+  <div class="orn"><i></i></div>
+ </section>
+ <div class="wrap">
+ <div class="heading"><h2><ic name="map"/>章節攻略</h2><div class="rule"></div>
+ <button class="progress" (click)="progressDialog.showModal()" aria-label="查看章節進度">{{complete}} / 8 已完成<div class="meter">@for(ch of chapters;track ch.title;let i=$index){<i><b [style.width.%]="100*count(i)/ch.steps.length"></b></i>}</div></button></div>
+ <div class="cards">
+ @for(ch of chapters;track ch.title;let i=$index){
+  <a class="card" [href]="'#act'+i">
+   <div class="art" [style.backgroundPosition]="scene(i)"></div>
+   <span class="label">{{ch.label}}</span>
+   @if(count(i)){<span class="badge">{{count(i)===ch.steps.length?'✓ 完成':count(i)+' / '+ch.steps.length}}</span>}
+   <div class="cardtext"><small>Lv. {{ch.lv}}</small><h3>{{ch.title}}<ic name="next"/></h3></div>
+  </a>
+ }
+ </div>
+ <div class="heading"><h2><ic name="gem"/>流派速查</h2><div class="rule"></div></div>
+ <div class="quick">@for(n of nav.slice(1,5);track n[0];let i=$index){<a [href]="'#'+n[0]"><i class="sprite" [style.backgroundPosition]="sprite([2,5,6,7][i])"></i>{{n[1]}}<ic name="next"/></a>}</div>
+ </div>
+} @else {
+ <div class="wrap detail">
+ <div class="crumb"><a href="#home">開荒總覽</a><ic name="next"/>{{c?c.label:current[1]}}</div>
+ @if(c){
+  <section class="banner"><div class="art" [style.backgroundPosition]="scene(index)"></div><div class="eyebrow">{{c.label}}　/　Lv. {{c.lv}}</div><h1>{{c.title}}</h1><p>{{c.focus}}</p></section>
+  <div class="columns">
+   <section>
+    <div class="heading"><h2><ic name="map"/>行程清單</h2><div class="rule"></div><small>{{count(index)}} / {{c.steps.length}}</small></div>
+    @for(s of c.steps;track s[0];let j=$index){
+     <article class="task" [id]="'step'+j" [class.targeted]="anchor==='step'+j" [class.checked]="has(index,j)">
+      <input type="checkbox" [id]="'check'+j" [checked]="has(index,j)" (change)="toggle(index,j)" [attr.aria-label]="s[0]">
+      <div><label [for]="'check'+j">{{s[0]}}</label><p>{{s[1]}}</p>@if(s[2]){<strong>{{s[2]}}</strong>}</div>
+     </article>
+    }
+   </section>
+   <section id="kit" [class.targeted]="anchor==='kit'">
+    <div class="heading"><h2><ic name="compass"/>本階段重點</h2><div class="rule"></div></div>
+    <div class="panel"><h3>戰鬥技巧</h3><p>{{c.tip}}</p>
+     @for(g of c.gems;track g){<a class="gemline" [href]="'#skills/g'+g"><i class="sprite" [style.backgroundPosition]="sprite(g)"></i>{{gems[g][0]}}<ic name="next"/></a>}
+     <h3><a href="#passives">天賦順序 <ic name="next"/></a></h3><p>{{c.talent}}</p>
+     <div class="chips">@for(n of c.nodes;track n){<a [href]="'#passives/p'+n">{{passives[n][0]}}</a>}</div>
+     <h3><a href="#gear">換裝重點 <ic name="next"/></a></h3><p>{{c.gear}}</p>
+     <a class="ext" [href]="index<6?db+'Act_'+(index+1):atlas" target="_blank" rel="noopener">完整流程 <ic name="out"/></a>
+     @if(index===0){<a class="ext" [href]="db+'Forged_in_Blood'" target="_blank" rel="noopener">鑄於鮮血 <ic name="out"/></a>}
+    </div>
+   </section>
+  </div>
+  <div class="bottom"><a [href]="index?'#act'+(index-1):'#home'">← {{index?chapters[index-1].title:'開荒總覽'}}</a>
+  <a class="btn primary" [href]="index<7?'#act'+(index+1):'#rewards'">{{index<7?chapters[index+1].title:'核對獎勵'}}<ic name="right"/></a></div>
+ }@else{
+  <div class="heading"><h1><ic [name]="current[2]"/>{{current[1]}}</h1><div class="rule"></div></div>
+  @switch(page){
+   @case('skills'){
+    <div class="combos">@for(co of combos;track co[0]){<article class="panel"><h3>{{co[0]}}</h3><strong>{{co[1]}}</strong><p>{{co[2]}}</p></article>}</div>
+    <p>輔助依箭頭順序放入，孔位不足先用前兩顆。精魂先開凋零光環，後期清圖可改用瀆神串時空鎖鏈。</p>
+    @for(g of gems;track g[0];let i=$index){
+     <article class="item" [id]="'g'+i" [class.targeted]="anchor==='g'+i"><i class="sprite" [style.backgroundPosition]="sprite(i)"></i>
+     <div><small>{{g[2]}}</small><h3><a [href]="db+g[1]" target="_blank" rel="noopener">{{g[0]}} <ic name="out"/></a></h3><strong>{{g[3]}}</strong><p>{{g[4]}}</p></div></article>
+    }
+   }
+   @case('gear'){
+    <p>先確認換裝後仍能穿齊裝備、使用全部技能，再比較生存與清怪速度。</p>
+    @for(g of gear;track g[0];let i=$index){<article class="item" [id]="'e'+i" [class.targeted]="anchor==='e'+i"><i class="sprite" [style.backgroundPosition]="sprite(g[3])"></i><div><h3>{{g[0]}}</h3><strong>{{g[1]}}</strong><p>{{g[2]}}</p></div></article>}
+    <a class="ext" href="#act0/step4">鑄於鮮血與腥紅銅錠 <ic name="right"/></a>
+   }
+   @case('passives'){
+    <p>從女巫起點往上連。下圖是本站規劃的核心路線，剩餘點數可依裝備補護盾、施放速度與珠寶洞。完整配置可對照 <a class="gold" [href]="build+'#passive-tree'" target="_blank" rel="noopener">原攻略的 Passive Tree ↗</a>，切換對應章節。</p>
+    <div class="sync"><a [href]="treeRepo" target="_blank" rel="noopener">{{status()}} ↗</a><button [disabled]="busy()" (click)="sync()"><ic name="reset"/>更新</button></div>
+    @if(!valid()){<p class="gold">最新資料的連線有異動，圖中保留 1.0 的路線，請對照遊戲確認。</p>}
+    <div class="plan">
+     <svg viewBox="0 0 520 760" role="img" aria-label="女巫起點與十個天賦分支。金色為已連接，亮綠為本段新增。">
+      @for(path of branches;track $index;let k=$index){
+       <g [attr.class]="stage===k?'active':stage>k?'past':''">
+        @for(n of path;track n[0];let j=$index){
+         @if(j){<line [attr.x1]="path[j-1][1]" [attr.y1]="path[j-1][2]" [attr.x2]="n[1]" [attr.y2]="n[2]"/>}
+        }
+        @for(n of path;track n[0];let j=$index){@if(j){<circle [attr.cx]="n[1]" [attr.cy]="n[2]" r="5"/>}}
+       </g>
+      }
+      @for(path of branches;track $index;let k=$index){
+       <g class="target" [class.active]="k===stage" [class.past]="stage>k" (click)="stage=k">
+        <circle [attr.cx]="path.at(-1)![1]" [attr.cy]="path.at(-1)![2]" r="17"/>
+        <text [attr.x]="path.at(-1)![1]" [attr.y]="path.at(-1)![2]+7">{{k+1}}</text>
+       </g>
+      }
+      <circle cx="321" cy="729" r="9" fill="#dcc58d"/><text x="375" y="740">女巫</text>
+     </svg>
+     <div><h3>核心路線 · {{stages[stage]}}</h3><p>綠色為本段新增，金色為前段路線。</p>
+      <div class="selector">
+       @for(p of passives;track p[0];let i=$index){<button [class.active]="i===stage" (click)="stage=i">{{i+1}}　{{p[0]}}</button>}
+      </div>
+      <strong>本段 +{{branches[stage].length-1}} 點　·　累計 {{allocated(stage).length}} 點</strong><p>{{passives[stage][2]}}</p>
+     </div>
+    </div>
+    @for(group of [passives,ascend];track $index;let k=$index){
+     <div class="heading"><h2>{{k?'巫妖昇華':'一般天賦'}}</h2><div class="rule"></div></div>
+     @if(k){<p>第一、二次先建立防禦。第三、四次採滿血清圖配置，依詛咒使用率和珠寶品質決定先後。</p>}
+     @for(p of group;track p[0];let i=$index){
+      <article class="node" [id]="'p'+(k*10+i)" [class.targeted]="anchor==='p'+(k*10+i)"><span>{{i+1}}</span><div><small>{{k?'第 '+(i+1)+' 次昇華':stages[i]}}</small>
+      <h3><a [href]="url(p[1])" target="_blank" rel="noopener">{{p[0]}} <ic name="out"/></a></h3><p>{{p[2]}}</p>
+      @if(stats()[p[1]]){<details><summary>官方資料 · {{p[1]}}</summary>{{stats()[p[1]]}}</details>}</div></article>
+     }
+    }
+   }
+   @case('rewards'){
+    <p>六章合計 24 點任務天賦、100 精魂。勾選狀態與章節同步，選項列出本流派的建議。</p>
+    @for(ch of chapters.slice(0,6);track ch.title;let i=$index){
+     <div class="heading"><h2>{{ch.label}} · {{ch.title}}</h2><div class="rule"></div></div>
+     @for(s of ch.steps;track s[0];let j=$index){
+      @if(s[2]){<article class="reward"><input type="checkbox" [checked]="has(i,j)" (change)="toggle(i,j)" [attr.aria-label]="s[0]"><a [href]="'#act'+i+'/step'+j">{{s[0]}}<strong>{{s[2]}}</strong><ic name="next"/></a></article>}
+     }
+    }
+   }
+   @case('sources'){
+    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.26 整理。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
+    <p>天賦頁會透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
+    @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
+   }
+  }
+  @if(page!=='sources'){<a class="ext" [href]="page==='rewards'?refs[2][2]:build" target="_blank" rel="noopener">查看完整參考攻略 <ic name="out"/></a>}
+ }
+ </div>
+}
+<footer><a href="#sources">攻略來源 ↗</a><button (click)="progressDialog.showModal()">{{local?'進度儲存在此瀏覽器':'無法儲存，僅保留本次進度'}}</button></footer>
+</main>
+<dialog #find (click)="$event.target===find&&find.close()">
+ <div class="input"><ic name="search"/><input autofocus type="search" placeholder="搜尋地名、技能、裝備…" [value]="query" (input)="query=$any($event.target).value" (keydown.enter)="chooseFirst(find,$event)" aria-label="搜尋攻略"><button (click)="find.close()" aria-label="關閉搜尋"><ic name="x"/></button></div>
+ <div class="results"><small>{{query?'搜尋結果':'常用速查'}}</small>
+ @for(r of results;track r[0]){<a [href]="'#'+r[0]" (click)="find.close()"><small>{{r[1]}}</small>{{r[2]}}<ic name="next"/></a>}@empty{<p>找不到符合的項目，試試「精魂」或「護盾」。</p>}</div>
+</dialog>
+<dialog #progressDialog><div class="results">
+ <div class="dialoghead"><h2>我的進度</h2><button (click)="progressDialog.close()" aria-label="關閉"><ic name="x"/></button></div>
+ @for(ch of chapters;track ch.title;let i=$index){<a [href]="'#act'+i" (click)="progressDialog.close()">{{ch.title}}<small>{{count(i)}} / {{ch.steps.length}}</small><ic name="next"/></a>}
+ <div class="dialoghead"><small>只記錄此瀏覽器的勾選</small><button (click)="confirmReset.showModal()" [disabled]="!done.size">重設進度</button></div></div>
+</dialog>
+<dialog #confirmReset><div class="results"><h3>清除全部勾選紀錄？</h3><p>清除後無法還原。</p><div class="dialoghead"><button (click)="confirmReset.close()">取消</button><button class="gold" (click)="reset();confirmReset.close()">確認清除</button></div></div></dialog>
