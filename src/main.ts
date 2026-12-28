@@ -1,3 +1,4 @@
+import {ChapterLinks,AuraGuide,stones} from './chapters';
 import {SocketPlan,GearLab,chapterTips,stagesByLevel,journal,leagueRoute,slots} from './field';
 import {routeNodes} from './route';
 import {branches,stages,allocated,validate} from './paths';
@@ -24,7 +25,7 @@ const paths: Record<string,string> = {
 };
 @Component({selector:'ic',template:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path [attr.d]="paths[name]"/></svg>'})
 class Icon { @Input() name=''; paths=paths }
-@Component({selector:'exile-guide',imports:[Icon,SocketPlan,GearLab],templateUrl:'./guide.html'})
+@Component({selector:'exile-guide',imports:[Icon,ChapterLinks,AuraGuide,SocketPlan,GearLab],templateUrl:'./guide.html'})
 class App {
  nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
  passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
@@ -49,8 +50,10 @@ class App {
  setLevel(n:number){this.level=Math.min(100,Math.max(1,Math.floor(n)||1));this.save()}
  ranges=[0,13,20,29,39,46,55,63,75,84,97,105,114,123];
  entries=[
+  ['skills/mechanics','機制','凋零與衰敗','紫色裂紋 靈魂抽取 持續傷害 光環'],
+  ...stones.map((s,i)=>['act'+i+'/links','串法',chapters[i].label+'技能與工匠石',s]),
   ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],
-  ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈'],
+  ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈 清晰 延長持續時間 保留'],
   ['passives/points','天賦','123 點分配',routeNodes.map(n=>n[2]).join(' ')],
   ['gear/shop','裝備','商店搜尋與比較','Regex 抗性 跑速'],
   ...Object.entries(journal).flatMap(([key,list])=>list.map((x,i)=>[key+'/note'+i,'實戰',x[0],x.join(' ')])),
@@ -103,7 +106,7 @@ class App {
    if(this.page==='passives'&&!this.status())this.sync();
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
      const el=a?document.getElementById(a):null;
-     if(el instanceof HTMLDetailsElement)el.open=true; if(el)el.scrollIntoView({block:'center'});else window.scrollTo(0,0);
+     if(el instanceof HTMLDetailsElement)el.open=true; if(el)el.scrollIntoView({block:el.offsetHeight>innerHeight*0.65?'start':'center'});else window.scrollTo(0,0);
    }));
  }
  @HostListener('document:click',['$event']) follow(ev:MouseEvent){

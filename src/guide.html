@@ -33,7 +33,7 @@
  <label>進度 <select [value]="act" (change)="act=+$any($event.target).value;save()">@for(ch of chapters;track ch.title;let i=$index){<option [value]="i" [selected]="i===act">{{ch.label}}</option>}</select></label></div>
  <h2>{{plan[1]}}</h2><p>{{plan[2]}}</p><strong>{{plan[3]}}</strong>
  @if(nextPlan){<p>下一階段 · Lv.{{nextPlan[0]}}　{{nextPlan[1]}}</p>}
- <div class="picks"><a [href]="nextStep">接續行程 →</a><a href="#skills/sockets">技能開孔</a><a href="#passives/points">天賦 {{budget}} 點</a><a href="#rewards">精魂 {{total('精魂')}} / 100</a><a href="#gear/shop">比較裝備</a></div>
+ <div class="picks"><a [href]="nextStep">接續行程 →</a><a [href]="'#act'+act+'/links'">本章完整串法</a><a href="#skills/sockets">技能開孔</a><a href="#passives/points">天賦 {{budget}} 點</a><a href="#rewards">精魂 {{total('精魂')}} / 100</a><a href="#gear/shop">比較裝備</a></div>
  @if(missing;as r){<a class="gold" href="#rewards">待核對 · {{r.name}}　{{r.label}} →</a>}
  </section>
  <div class="heading"><h2><ic name="map"/>章節攻略</h2><div class="rule"></div>
@@ -61,6 +61,7 @@
   <a class="ext" [href]="index===4?'#league/stuck':index>=6?'#league/base':'#league'">征服者 · {{index===4?'永恆僕從卡關':index>=6?'據點與城堡攻防':'招兵、補給與部署'}} →</a>
   <section class="ledger"><small>本章容易漏掉</small><p>{{tips[index]}}</p>
   <div class="picks"><a href="#skills/sockets">工匠石順序</a><a href="#rewards">獎勵核對</a><a [href]="index<5?'#league/battle'+index:'#atlas'">{{index<5?'本章賽季任務':'輿圖規劃'}}</a></div></section>
+  <chapter-links style="display:block;scroll-margin-top:80px" id="links" [act]="index" [level]="level" [counts]="holes"/>
   <div class="columns">
    <section>
     <div class="heading"><h2><ic name="map"/>行程清單</h2><div class="rule"></div><small>{{count(index)}} / {{c.steps.length}}</small></div>
@@ -88,14 +89,12 @@
  }@else{
   <div class="heading"><h1><ic [name]="current[2]"/>{{current[1]}}</h1><div class="rule"></div></div>
   @if(page==='skills'){
-   <div class="picks"><a href="#skills/sockets">開孔順序</a><a href="#skills/season">第一章前七顆輔助</a><a href="#skills/spirit">精魂配置</a><a href="#skills/g0">六招串法</a></div>
+   <div class="picks"><a href="#skills/sockets">開孔順序</a><a href="#skills/season">第一章前七顆輔助</a><a href="#skills/mechanics">凋零與衰敗</a><a href="#skills/spirit">精魂試算</a><a href="#skills/g0">六招串法</a></div>
+   <aura-guide/>
    <socket-plan id="sockets" [level]="level" [counts]="holes" (updated)="save()"/>
    <section class="ledger"><h2>等級與換招</h2>
    @for(p of plans;track p[0]){<details [open]="plan===p"><summary>Lv.{{p[0]}}　{{p[1]}}</summary><p>{{p[2]}}</p><strong>{{p[3]}}</strong></details>}
-   <details id="spirit"><summary>精魂 30 → 60 → 100</summary>
-   <p>30｜第一章打迷霧之王後用獎勵，開凋零光環。輔助增加保留導致開不了就先拆輔助。</p>
-   <p>60｜第三章沼澤女巫後，穩定打王先留光環與手動絕望。不必花光剩餘精魂，逐顆裝回輔助看保留量。</p>
-   <p>100｜第五章凋落陵墓後，清圖可試瀆神＋時空鎖鏈，按介面保留量決定能否並開光環。僅一個詛咒名額時，打王停瀆神再手動絕望。</p></details></section>
+</section>
   }
   @if(page==='gear'){<gear-lab id="shop"/>}
   @if(page==='league'){<section class="ledger"><h2>戰役任務速查</h2><p>按章節回找瓦雷克。英文保留任務原名，依面板確認所需補給和器械。</p>
@@ -142,7 +141,7 @@
      <summary>第一章｜只有一顆輔助，先給誰？</summary>
      <p>先讓瘟疫搭配釋放。還沒取得靈魂吸取時，用瘟疫配纏繞清怪，火山打王。赤谷打完鐵鏽之王後，角色達 6 等、智慧 14 就用等級 3 技能寶石刻靈魂吸取。</p>
      <strong>依拿到輔助寶石的順序分配</strong>
-     <ol><li>瘟疫裝釋放。</li><li>靈魂吸取裝極速苦痛 I。</li><li>靈魂吸取補連鎖 I。</li><li>瘟疫補增幅光環 I。</li><li>若開凋零光環，配 Prolonged Duration I。</li><li>骸骨風暴裝萌發 I。</li><li>骸骨風暴補極盛 I。</li></ol>
+     <ol><li>瘟疫裝釋放。</li><li>靈魂吸取裝極速苦痛 I。</li><li>靈魂吸取補連鎖 I。</li><li>瘟疫補增幅光環 I。</li><li>若開凋零光環，配 延長持續時間 I。</li><li>骸骨風暴裝萌發 I。</li><li>骸骨風暴補極盛 I。</li></ol>
      <p>尚未解鎖對應技能就先留寶石。新招備齊後，升級先給靈魂吸取，再來是瘟疫、骸骨風暴。下方技能卡列的是各招擴充順序。</p>
      <a class="gold" [href]="build" target="_blank" rel="noopener">DEADRABB1T · 第一章配置 ↗</a>
     </details>
