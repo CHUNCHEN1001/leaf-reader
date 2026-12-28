@@ -76,6 +76,31 @@
   @switch(page){
    @case('skills'){
     <div class="combos">@for(co of combos;track co[0]){<article class="panel"><h3>{{co[0]}}</h3><strong>{{co[1]}}</strong><p>{{co[2]}}</p></article>}</div>
+    <div class="heading" id="season"><h2>1.0 賽季實戰筆記</h2><div class="rule"></div></div>
+    <p>2026.12.28 更新 · <a class="gold" href="#skills/g0">跳到技能串法 ↓</a></p>
+    <details class="panel" open>
+     <summary>第一章｜只有一顆輔助，先給誰？</summary>
+     <p>先讓瘟疫搭配釋放。還沒取得靈魂吸取時，用瘟疫配纏繞清怪，火山打王。赤谷打完鐵鏽之王後，角色達 6 等、智慧 14 就用等級 3 技能寶石刻靈魂吸取。</p>
+     <strong>依拿到輔助寶石的順序分配</strong>
+     <ol><li>瘟疫裝釋放。</li><li>靈魂吸取裝極速苦痛 I。</li><li>靈魂吸取補連鎖 I。</li><li>瘟疫補增幅光環 I。</li><li>若開凋零光環，配 Prolonged Duration I。</li><li>骸骨風暴裝萌發 I。</li><li>骸骨風暴補極盛 I。</li></ol>
+     <p>尚未解鎖對應技能就先留寶石。新招備齊後，升級先給靈魂吸取，再來是瘟疫、骸骨風暴。下方技能卡列的是各招擴充順序。</p>
+     <a class="gold" [href]="build" target="_blank" rel="noopener">DEADRABB1T · 第一章配置 ↗</a>
+    </details>
+    <details class="panel">
+     <summary>31–41 等｜清怪很快，打王卻刮痧？</summary>
+     <p>31 等、智慧 57 時，先用兩顆等級 9 技能寶石取得黑暗雕像和絕望。放雕像後立刻讓王吃到靈魂吸取和瘟疫，補絕望。王跑出範圍就移動雕像。還沒有消耗衰敗的技能時，保留骸骨風暴。</p>
+     <p>41 等、智慧 74 且有等級 11 技能寶石時可試靈魂抽取。靈魂吸取和瘟疫會累積衰敗，凋零光環不能代替這一步。等王大招結束才靠近短暫引導，王再抬手就走。若一直被迫中斷，試下方遠距方案。</p>
+     <a class="gold" href="https://poe2db.tw/tw/Soul_Extraction" target="_blank" rel="noopener">查靈魂抽取機制 ↗</a>
+    </details>
+    <details class="panel">
+     <summary>終局｜法杖＋法器，還是撕裂長杖？</summary>
+     <p><strong>常破盾或法器很好</strong>　先留單手法杖與法器，用靈魂抽取打王。部分玩家偏好這套的護盾和技能等級，但需要貼近引導。</p>
+     <p><strong>近身容易死</strong>　可試撕裂長杖的靈體撕裂，從遠處消耗衰敗。代價是少了法器，升級還要找新杖。有玩家回報特定頭目不易命中，建議先保留舊裝。</p>
+     <p>本站建議在同階、詞綴相近的地圖各試一輪。記下換裝後的護盾、靈魂吸取等級、打王時間和被迫中斷次數。若遠距更穩就留長杖，若頻繁破盾則先換回法器。</p>
+     <p>以下為本季玩家個別經驗，沒有統一裝備下的傷害測試。</p>
+     <a class="gold" href="https://www.reddit.com/r/pathofexile2builds/comments/1ykg6wt/hows_10_edc_lich_holding_up_in_endgame/" target="_blank" rel="noopener">終局打王討論 ↗</a> ·
+     <a class="gold" href="https://www.reddit.com/r/pathofexile2builds/comments/1ymn3w3/help_progressing_my_build_struggling_with_ed/" target="_blank" rel="noopener">法器與長杖取捨 ↗</a>
+    </details>
     <p>輔助依箭頭順序放入，孔位不足先用前兩顆。精魂先開凋零光環，後期清圖可改用瀆神串時空鎖鏈。</p>
     @for(g of gems;track g[0];let i=$index){
      <article class="item" [id]="'g'+i" [class.targeted]="anchor==='g'+i"><i class="sprite" [style.backgroundPosition]="sprite(i)"></i>
@@ -88,6 +113,7 @@
     <a class="ext" href="#act0/step4">鑄於鮮血與腥紅銅錠 <ic name="right"/></a>
    }
    @case('passives'){
+    <p>+5 任意能力值怎麼選？第一章火山、纏繞缺力量就選力量。其餘先補裝備和寶石缺口，需求都滿足再選智慧。換裝後記得重新檢查。</p>
     <p>從女巫起點往上連。下圖是本站規劃的核心路線，剩餘點數可依裝備補護盾、施放速度與珠寶洞。完整配置可對照 <a class="gold" [href]="build+'#passive-tree'" target="_blank" rel="noopener">原攻略的 Passive Tree ↗</a>，切換對應章節。</p>
     <div class="sync"><a [href]="treeRepo" target="_blank" rel="noopener">{{status()}} ↗</a><button [disabled]="busy()" (click)="sync()"><ic name="reset"/>更新</button></div>
     @if(!valid()){<p class="gold">最新資料的連線有異動，圖中保留 1.0 的路線，請對照遊戲確認。</p>}
@@ -136,7 +162,7 @@
     }
    }
    @case('sources'){
-    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.26 整理。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
+    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.26 整理，技能實戰筆記於 12.28 更新。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
     <p>天賦頁會透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
     @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
    }

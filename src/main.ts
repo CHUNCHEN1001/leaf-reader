@@ -31,6 +31,7 @@ class App {
  key='exile-codex.1.0'; done=new Set<string>(); last=0;
  status=signal(''); stats=signal<Record<string,string>>({}); busy=signal(false);
  entries=[
+  ['skills/season','技能','1.0 賽季實戰筆記','輔助寶石順序 打王 靈魂抽取 長杖 法器 衰敗'],
   ...chapters.flatMap((c,i)=>[
    ['act'+i,c.label,c.title,c.focus+' '+c.lv],
    ...c.steps.map(([name,desc,b],j)=>['act'+i+'/step'+j,c.label,name,desc+' '+(b??'')]),
