@@ -1,3 +1,5 @@
+import {SocketPlan,GearLab,chapterTips,stagesByLevel,journal,leagueRoute,slots} from './field';
+import {routeNodes} from './route';
 import {branches,stages,allocated,validate} from './paths';
 import {Component, HostListener, Input, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
@@ -22,7 +24,7 @@ const paths: Record<string,string> = {
 };
 @Component({selector:'ic',template:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path [attr.d]="paths[name]"/></svg>'})
 class Icon { @Input() name=''; paths=paths }
-@Component({selector:'exile-guide',imports:[Icon],templateUrl:'./guide.html'})
+@Component({selector:'exile-guide',imports:[Icon,SocketPlan,GearLab],templateUrl:'./guide.html'})
 class App {
  nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
  passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
@@ -30,7 +32,30 @@ class App {
  page='home'; index=-1; anchor=''; drawer=false; query=''; local=true;
  key='exile-codex.1.0'; done=new Set<string>(); last=0;
  status=signal(''); stats=signal<Record<string,string>>({}); busy=signal(false);
+ gemIndex:Record<string,number>=Object.fromEntries(gems.map((g,i)=>[g[1],i]));
+ holes:Record<string,number>={};
+ get hasHoles(){return Object.keys(this.holes).length>0}
+ level=1; act=0; earned=new Set<string>(); migrated=false;
+ notes=journal; tips=chapterTips; plans=stagesByLevel; battles=leagueRoute; routeNodes=routeNodes;
+ leagueSources=refs.filter(r=>/征服者|補兵|卡關|軍閥|陣營|城堡|出兵/.test(r[1]));
+ rewards=chapters.slice(0,6).flatMap((c,i)=>c.steps.flatMap(([name,,b],j)=>(b?.split(' ・ ')||[]).map((label,k)=>({i,j,name,label,id:i+'-'+j+'-'+k}))));
+ total(type:string){return this.rewards.reduce((sum,r)=>sum+(r.label.startsWith(type)&&this.earned.has(r.id)?Number(r.label.split('+')[1]):0),0)}
+ get budget(){return this.level-1+this.total('天賦')}
+ get plan(){return this.plans.filter(x=>x[0]<=this.level).at(-1)!}
+ get nextPlan(){return this.plans.find(x=>x[0]>this.level)}
+ get missing(){return this.rewards.find(r=>r.i<=this.act&&!this.earned.has(r.id))}
+ get nextStep(){let j=chapters[this.act].steps.findIndex((_,j)=>!this.has(this.act,j));return j<0?'#act'+Math.min(7,this.act+1):'#act'+this.act+'/step'+j}
+ claim(id:string){this.earned.has(id)?this.earned.delete(id):this.earned.add(id);this.save()}
+ setLevel(n:number){this.level=Math.min(100,Math.max(1,Math.floor(n)||1));this.save()}
+ ranges=[0,13,20,29,39,46,55,63,75,84,97,105,114,123];
  entries=[
+  ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],
+  ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈'],
+  ['passives/points','天賦','123 點分配',routeNodes.map(n=>n[2]).join(' ')],
+  ['gear/shop','裝備','商店搜尋與比較','Regex 抗性 跑速'],
+  ...Object.entries(journal).flatMap(([key,list])=>list.map((x,i)=>[key+'/note'+i,'實戰',x[0],x.join(' ')])),
+  ...leagueRoute.map((x,i)=>['league/battle'+i,'征服者',x[0],x[1]]),
+
   ['league/forge','征服者','鑄於鮮血','腥紅樹脂 腥紅銅錠 重鑄台'],
   ['league/stuck','征服者','永恆僕從與重新挑戰','異端神廟 寄給神主的信 鑰匙 全滅'],
   ['league/base','征服者','最後堡壘','指揮官 軍閥 補給 招兵 城堡 陣營 戰力'],
@@ -58,6 +83,11 @@ class App {
    try{
     const s=JSON.parse(localStorage.getItem(this.key)||'{}');
     if(Array.isArray(s.done))this.done=new Set(s.done);
+    if(Number.isInteger(s.level)&&s.level>0&&s.level<=100)this.level=s.level;
+    for(const [name] of slots)if([2,3,4,5].includes(s.holes?.[name]))this.holes[name]=s.holes[name];
+    if(Array.isArray(s.earned)){this.earned=new Set(s.earned);this.migrated=!!s.migrated}
+    else if(this.done.size){this.migrated=true;this.earned=new Set(this.rewards.filter(r=>this.has(r.i,r.j)).map(r=>r.id))}
+    this.act=Number.isInteger(s.act)&&chapters[s.act]?s.act:(chapters[s.last]?s.last:0);
     if(Number.isInteger(s.last)&&chapters[s.last])this.last=s.last;
    }catch{this.local=false}
    this.route();
@@ -73,7 +103,7 @@ class App {
    if(this.page==='passives'&&!this.status())this.sync();
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
      const el=a?document.getElementById(a):null;
-     if(el)el.scrollIntoView({block:'center'});else window.scrollTo(0,0);
+     if(el instanceof HTMLDetailsElement)el.open=true; if(el)el.scrollIntoView({block:'center'});else window.scrollTo(0,0);
    }));
  }
  @HostListener('document:click',['$event']) follow(ev:MouseEvent){
@@ -95,11 +125,11 @@ class App {
    const dialog=document.querySelector('dialog')!;
    dialog.showModal();dialog.querySelector('input')!.focus();
  }
- save(){try{localStorage.setItem(this.key,JSON.stringify({done:[...this.done],last:this.last}))}catch{this.local=false}}
+ save(){try{localStorage.setItem(this.key,JSON.stringify({done:[...this.done],last:this.last,level:this.level,act:this.act,earned:[...this.earned],migrated:this.migrated,holes:this.holes}))}catch{this.local=false}}
  has(i:number,j:number){return this.done.has(i+'-'+j)}
  count(i:number){return chapters[i].steps.filter((_,j)=>this.has(i,j)).length}
  toggle(i:number,j:number){const k=i+'-'+j;this.has(i,j)?this.done.delete(k):this.done.add(k);this.last=i;this.save()}
- reset(){this.done.clear();this.last=0;this.save()}
+ reset(){this.holes={};this.earned.clear();this.migrated=false;this.level=1;this.act=0;this.done.clear();this.last=0;this.save()}
  scene(i:number){return (i%2)*100+'% '+Math.floor(i/2)*100/3+'%'}
  sprite(i:number){return (i%3)*50+'% '+Math.floor(i/3)*50+'%'}
  url(name:string){return db+name.replaceAll(' ','_')}
@@ -119,7 +149,12 @@ class App {
        const file=await fetch(api+'/contents/data.json?ref='+rev.sha,{headers:{Accept:'application/vnd.github.raw+json'},signal});
        if(!file.ok)throw Error();
        const data=await file.json();
-       this.valid.set(validate(data.nodes));
+       const changed=routeNodes.filter(([id,parent,name,stats])=>{
+         const n=data.nodes[id], prev=parent?routeNodes[parent-1][0]:54447;
+         return !n||n.name!==name||![...n.in||[],...n.out||[]].includes(String(prev))||
+          (n.stats||[]).join(' · ').replace(/\[([^\]|]+\|)?([^\]]+)\]/g,'$2')!==stats;
+       });
+       this.valid.set(validate(data.nodes)&&!changed.length);
        const nodes=Object.values(data.nodes) as {name:string,stats?:string[]}[];
        const resolved:Record<string,string>={};
        for(const [,name] of [...passives,...ascend]){
@@ -128,7 +163,7 @@ class App {
        }
        if(!Object.keys(resolved).length)throw Error();
        this.stats.set(resolved);
-       this.status.set('GGG 天賦表更新於 '+stamp+'，已比對 '+Object.keys(resolved).length+' / 14 個節點。');
+       this.status.set('GGG 天賦表更新於 '+stamp+'，已比對 '+Object.keys(resolved).length+' / 14 個核心。123 點中差異 '+changed.length+' 處。'+changed.slice(0,5).map(n=>n[2]).join('、'));
      }finally{clearTimeout(timer)}
    }catch{this.status.set(Object.keys(this.stats()).length?'更新失敗，保留上次比對。':'暫時無法讀取官方天賦表，以下為 1.0 攻略。')}
    finally{this.busy.set(false)}

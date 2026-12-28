@@ -140,3 +140,17 @@ nav a{min-height:42px;padding-block:6px}.sub{margin:15px 11px 8px}.sidefoot{padd
  .actions{gap:10px}.actions .btn{padding-inline:12px;gap:6px;font-size:13px}.progress{font-size:12px}.heading{gap:10px}
  .quick a{min-width:0;font-size:13px;gap:6px}.card{min-height:132px}footer{font-size:12px;gap:10px}
 }
+socket-plan,gear-lab{display:block;scroll-margin-top:85px}
+.ledger{margin:20px 0;padding:clamp(16px,2.3vw,30px);border:1px solid #564934;border-radius:8px;background:linear-gradient(115deg,#202321,#121617 75%);overflow-wrap:anywhere}
+.ledger h2{font-size:clamp(20px,2vw,26px);margin:8px 0 14px;color:var(--ivory)}
+.ledger h3,.socket b{color:var(--g)}.ledger small{color:#b7aa92;display:block;letter-spacing:.04em}
+.ledger p{margin:10px 0 15px;line-height:1.85}.ledger strong{color:var(--mint)}
+.ledger details,.socket,.point{border-top:1px solid var(--edge);margin-top:10px;padding-top:8px}
+.ledger summary{cursor:pointer;color:var(--ivory);padding:7px 0}.ledger summary::marker{color:var(--g)}
+.picks,.socket>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.ledger input,.ledger select,.picks a,.picks button,.ledger .copy{padding:8px 12px;border:1px solid #5f5139;border-radius:5px;background:#111616;color:var(--ivory);font:inherit;max-width:100%;min-height:42px}
+.picks input{width:86px}.ledger .copy{margin:4px;user-select:text}.picks button[aria-pressed=true],.picks a:hover{background:#493c28;color:#ffe4ac;border-color:var(--g)}
+.socket{display:grid;align-items:center;grid-template-columns:100px 1fr}.socket>div{display:grid;grid-template-columns:repeat(5,1fr)}
+.socket span{border:1px solid var(--edge);padding:7px;color:#bdbdb6;font-size:14px;border-radius:4px}.socket .ready{background:#20352f;color:var(--mint)}.socket .focused{border-color:var(--g);color:#ffdda0}
+.point{display:grid;grid-template-columns:45px auto}.duo{display:grid;grid-template-columns:1.6fr 1fr 1fr;align-items:center;gap:6px;margin:6px 0}.duo input{min-width:0;width:100%}
+@media(max-width:1050px){.socket{display:block}.socket>div{display:flex;margin:6px 0}.socket span{font-size:13px;padding:5px 7px}.ledger .copy{font-size:14px}}
