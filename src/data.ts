@@ -12,11 +12,17 @@ export const refs = [
  ['流亡 2 編年史','第五章主線與支線',db+'Act_5'],
  ['流亡 2 編年史','第六章與夢境順序',db+'Act_6'],
  ['Ludens Media','終局輿圖、換界石與要塞任務',atlas],
- ['Grinding Gear Games','官方天賦樹公開資料',treeRepo]
+ ['Grinding Gear Games','官方天賦樹公開資料',treeRepo],
+ ['編年史','征服者機制與陣營',db+'Conquerors_of_Wraeclast'],
+ ['編年史','1.0.0c 重鑄改名與補兵',db+'Version_1.0.0C'],
+ ['編年史','1.0.1 戰力獎勵與軍閥',db+'Version_1.0.1'],
+ ['Ludens','第五章、鑰匙與部隊卡關','https://www.ludens.com.tw/path-of-exile-2-conquerors-league-stuck-fixes/'],
+ ['Reddit','玩家討論：出兵規模與配置','https://www.reddit.com/r/PathOfExile2/comments/1ypcfht/intro_to_conquerors_of_wraeclast_mechanic/'],
+ ['GameNavi','從囚車救援到城堡戰','https://gamenavi.net/zh-tw/path-of-exile-2/guides/conquerors-of-wraeclast/']
 ];
 export const nav = [
  ['home','開荒總覽','book'],['skills','技能與串法','gem'],['passives','天賦與昇華','tree'],
- ['gear','裝備與詞綴','shield'],['rewards','永久獎勵','cup'],['sources','攻略來源','link']
+ ['gear','裝備與詞綴','shield'],['rewards','永久獎勵','cup'],['league','瓦爾克拉斯征服者','compass'],['sources','攻略來源','link']
 ];
 export interface Chapter {
  label:string; title:string; lv:string; focus:string; tip:string; steps:[string,string,string?][];
@@ -29,7 +35,7 @@ export const chapters: Chapter[] = [
  ['皆伐 → 泥沼陋居','神秘營區拿火山，打吞噬獸後補纏繞。缺力量就先靠裝備。沿路打貝伊拉。','冰冷抗性 +10%'],
  ['葛瑞爾林 → 赤谷','女巫小屋拿輔助。收齊三枚符文、打鐵鏽之王。角色 6 等、智慧 14 時用等級 3 寶石刻靈魂吸取。'],
  ['纏縛陰林 → 不朽帝國之墓','先清兩側陵墓，再回中央打守墓者。撿起戒指，從前方進獵場，再回城找烏娜。'],
- ['鑄於鮮血｜血腥之池','跟瓦雷克交談，啟動血池，打阿斯提爾拿重鑄錘。回營地，武器密盒可領黃武。用腥紅銅錠（腥紅樹脂）標記稀有武器上的好詞綴，依任務提示找瓦雷克，再用重鑄台升級。','重鑄台'],
+ ['鑄於鮮血｜血腥之池','跟瓦雷克交談，啟動血池，打阿斯提爾拿重鑄錘。回營地，武器密盒可領黃武。用腥紅樹脂（舊稱腥紅銅錠）為稀有武器加上熔爐標記，依任務提示找瓦雷克，再用重鑄台升級。','重鑄台'],
  ['獵場 → 弗雷索恩','先打鴉鈴，再繞去完成三座祭壇、擊殺迷霧之王。用掉獎勵，刻出並開啟凋零光環。','天賦 +2 ・ 精魂 +30'],
  ['奧格姆農地 → 奧格姆村','找魯特琴給烏娜，鍛造工具給倫利。上宅第壁壘，14 等用等級 5 寶石補骸骨風暴。','天賦 +2 ・ 回收台'],
  ['奧格姆宅第 → 吉恩諾伯爵','找瘋狂讚美詩，打完燭光再進王房。冰霧中持續橫移，等伯爵收招再蓄力。','最大生命 +20']

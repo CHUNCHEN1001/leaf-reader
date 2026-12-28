@@ -4,7 +4,7 @@
  <a class="brand" href="#home"><img src="./art/mark.svg" alt=""><div>流亡者手札<small>EXILE'S CODEX</small></div></a>
  <button class="search" (click)="search()"><ic name="search"/>搜尋攻略<kbd>Ctrl K</kbd></button>
  <nav aria-label="攻略目錄">
-  @for(n of nav.slice(0,5);track n[0]){
+  @for(n of nav.slice(0,6);track n[0]){
    <a [href]="'#'+n[0]" [class.selected]="page===n[0]"><ic [name]="n[2]"/>{{n[1]}}</a>
   }
   <div class="sub">章節速查</div>
@@ -40,6 +40,7 @@
  }
  </div>
  <div class="heading"><h2><ic name="gem"/>流派速查</h2><div class="rule"></div></div>
+ <a class="ext" href="#league">賽季攻略 · 瓦爾克拉斯征服者 →</a>
  <div class="quick">@for(n of nav.slice(1,5);track n[0];let i=$index){<a [href]="'#'+n[0]"><i class="sprite" [style.backgroundPosition]="sprite([2,5,6,7][i])"></i>{{n[1]}}<ic name="next"/></a>}</div>
  </div>
 } @else {
@@ -47,13 +48,14 @@
  <div class="crumb"><a href="#home">開荒總覽</a><ic name="next"/>{{c?c.label:current[1]}}</div>
  @if(c){
   <section class="banner"><div class="art" [style.backgroundPosition]="scene(index)"></div><div class="eyebrow">{{c.label}}　/　Lv. {{c.lv}}</div><h1>{{c.title}}</h1><p>{{c.focus}}</p></section>
+  <a class="ext" [href]="index===4?'#league/stuck':index>=6?'#league/base':'#league'">征服者 · {{index===4?'永恆僕從卡關':index>=6?'據點與城堡攻防':'招兵、補給與部署'}} →</a>
   <div class="columns">
    <section>
     <div class="heading"><h2><ic name="map"/>行程清單</h2><div class="rule"></div><small>{{count(index)}} / {{c.steps.length}}</small></div>
     @for(s of c.steps;track s[0];let j=$index){
      <article class="task" [id]="'step'+j" [class.targeted]="anchor==='step'+j" [class.checked]="has(index,j)">
       <input type="checkbox" [id]="'check'+j" [checked]="has(index,j)" (change)="toggle(index,j)" [attr.aria-label]="s[0]">
-      <div><label [for]="'check'+j">{{s[0]}}</label><p>{{s[1]}}</p>@if(s[2]){<strong>{{s[2]}}</strong>}</div>
+      <div><label [for]="'check'+j">{{s[0]}}</label><p>{{s[1]}}</p>@if(index===0 && j===4){<a class="gold" href="#league/forge">查看重鑄步驟 →</a>}@if(s[2]){<strong>{{s[2]}}</strong>}</div>
      </article>
     }
    </section>
@@ -74,9 +76,32 @@
  }@else{
   <div class="heading"><h1><ic [name]="current[2]"/>{{current[1]}}</h1><div class="rule"></div></div>
   @switch(page){
+   @case('league'){
+    <p>1.0.1 版 · 2026.12.28 核對　<a class="gold" href="#league/forge">重鑄</a>　<a class="gold" href="#league/stuck">卡關</a>　<a class="gold" href="#league/base">終局</a></p>
+    <article class="panel"><h2>第一章｜先救人，再集補給</h2>
+    <p>在皆伐找到囚車，清掉守衛救出瓦雷克。沿途看見補給箱就打掉守軍、開箱。回營地找瓦雷克，查看任務需要的補給和敵軍戰力，再招兵出發。</p>
+    <p><strong>每場出發前</strong>　看任務有沒有要求攻城器械，有就先留一格。再看敵方布陣，讓耐打的部隊頂前排，遠程留後。確認部署後，你也要下場作戰。</p>
+    <p><strong>巫妖打法</strong>　先用瘟疫標記敵軍密集處的弱兵，再用靈魂吸取打同一隻。前排接戰後從側邊處理遠程兵。打指揮官時改用單體技能。若有鑰匙，記得撿起、開寶庫再走。</p>
+    <a class="gold" href="#skills">查看各等級技能串法 →</a></article>
+    <div class="heading" id="forge"><h2>鑄於鮮血｜腥紅樹脂怎麼用？</h2></div>
+    <ol><li>接任務後到血腥之池啟動血池，擊敗阿斯提爾，帶重鑄錘回營地。</li><li>找瓦雷克，從武器密盒選稀有武器。巫妖先看法杖或長杖，挑能立即使用的。</li><li>對稀有武器或箭袋用腥紅樹脂（舊稱腥紅銅錠），確認熔爐標記。標記只是第一步。</li><li>依任務提示再找瓦雷克領取腥紅鐵錠，到重鑄台放入已標記的物品，預覽後升級。確認任務完成。</li></ol>
+    <p>若有多把武器可選，優先比較法術或混沌技能等級、法術傷害。武器上的攻擊物理傷害不會直接強化靈魂吸取。</p>
+    <a class="gold" href="#act0/step4">回第一章勾選進度 →</a>
+    <div class="heading" id="stuck"><h2>任務卡住時</h2></div>
+    <details class="panel"><summary>不能開戰、全軍覆沒怎麼辦？</summary><p>先核對補給、戰力和必帶器械。戰役缺兵時找區域內的招募遭遇。1.0.1 起全滅可按「重新挑戰」，帶回全軍重排陣形。若同一路一直潰敗，先把耐打部隊移到那一路再試。</p></details>
+    <details class="panel"><summary>第五章「永恆僕從」找不到異端神廟</summary><p>到地窖迴廊讀「寄給神主的信」，再回去找瓦雷克。若仍沒出現，回查駐防莊園、暮光瞭望塔是否漏撿指揮官鑰匙或漏開寶庫。</p></details>
+    <div class="heading" id="base"><h2>終局｜最後堡壘與城堡攻防</h2></div>
+    <p><strong>建立據點</strong>　找瓦雷克推進最後堡壘，從卡魯、艾茲麥、馬拉克斯選一方。先看各方可招兵種，再選能補足常用陣形的陣營。補給用於開戰和建設，兵營隨時間產兵，領兵要留金幣。</p>
+    <p><strong>缺兵還是缺補給？</strong>　缺兵先升常用兵種的產能，沿途找招募前哨的老兵和精英。缺補給可找有「戰爭補給」的地圖，內有三個補給箱。打完終局任務，地圖擁有者別漏開金幣箱。</p>
+    <p><strong>社群打法怎麼選？</strong>　有人用少量部隊節省補兵費，也有人依敵方換陣。1.0.1 已提高高階地圖與高戰力的獎勵比重。剛入圖先用補得回來的兵量，連續幾場收支穩定再加兵。比較同階每場戰利品、補兵金幣和耗時，再決定投入多少。</p>
+    <p><strong>指揮官代跑</strong>　把備用換界石和部隊交給指揮官，先保留自己下一場的兵力。佇列停住就查看下一張圖的戰力需求，補足後會自動續跑。</p>
+    <p><strong>挑戰軍閥</strong>　1.0.1 起要在 T15 或以上地圖召喚軍閥。跟著「塞拉斯之主」攻打三座城堡，擊敗城主、收齊三枚印記再進聖所。這條線與輿圖的灰燼仲裁者分開。</p>
+    <h3>查證與討論</h3>
+    @for(r of refs.slice(10);track r[2]){<a class="ext" [href]="r[2]" target="_blank" rel="noopener">{{r[1]}} ↗</a>}
+   }
    @case('skills'){
     <div class="combos">@for(co of combos;track co[0]){<article class="panel"><h3>{{co[0]}}</h3><strong>{{co[1]}}</strong><p>{{co[2]}}</p></article>}</div>
-    <div class="heading" id="season"><h2>1.0 賽季實戰筆記</h2><div class="rule"></div></div>
+    <div class="heading" id="season"><h2>巫妖流派實戰筆記</h2><div class="rule"></div></div>
     <p>2026.12.28 更新 · <a class="gold" href="#skills/g0">跳到技能串法 ↓</a></p>
     <details class="panel" open>
      <summary>第一章｜只有一顆輔助，先給誰？</summary>
@@ -110,7 +135,7 @@
    @case('gear'){
     <p>先確認換裝後仍能穿齊裝備、使用全部技能，再比較生存與清怪速度。</p>
     @for(g of gear;track g[0];let i=$index){<article class="item" [id]="'e'+i" [class.targeted]="anchor==='e'+i"><i class="sprite" [style.backgroundPosition]="sprite(g[3])"></i><div><h3>{{g[0]}}</h3><strong>{{g[1]}}</strong><p>{{g[2]}}</p></div></article>}
-    <a class="ext" href="#act0/step4">鑄於鮮血與腥紅銅錠 <ic name="right"/></a>
+    <a class="ext" href="#league/forge">鑄於鮮血與腥紅樹脂 <ic name="right"/></a>
    }
    @case('passives'){
     <p>+5 任意能力值怎麼選？第一章火山、纏繞缺力量就選力量。其餘先補裝備和寶石缺口，需求都滿足再選智慧。換裝後記得重新檢查。</p>
@@ -167,7 +192,7 @@
     @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
    }
   }
-  @if(page!=='sources'){<a class="ext" [href]="page==='rewards'?refs[2][2]:build" target="_blank" rel="noopener">查看完整參考攻略 <ic name="out"/></a>}
+  @if(page!=='sources' && page!=='league'){<a class="ext" [href]="page==='rewards'?refs[2][2]:build" target="_blank" rel="noopener">查看完整參考攻略 <ic name="out"/></a>}
  }
  </div>
 }

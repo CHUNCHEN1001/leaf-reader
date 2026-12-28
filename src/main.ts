@@ -31,7 +31,10 @@ class App {
  key='exile-codex.1.0'; done=new Set<string>(); last=0;
  status=signal(''); stats=signal<Record<string,string>>({}); busy=signal(false);
  entries=[
-  ['skills/season','技能','1.0 賽季實戰筆記','輔助寶石順序 打王 靈魂抽取 長杖 法器 衰敗'],
+  ['league/forge','征服者','鑄於鮮血','腥紅樹脂 腥紅銅錠 重鑄台'],
+  ['league/stuck','征服者','永恆僕從與重新挑戰','異端神廟 寄給神主的信 鑰匙 全滅'],
+  ['league/base','征服者','最後堡壘','指揮官 軍閥 補給 招兵 城堡 陣營 戰力'],
+  ['skills/season','技能','巫妖流派實戰筆記','輔助寶石順序 打王 靈魂抽取 長杖 法器 衰敗'],
   ...chapters.flatMap((c,i)=>[
    ['act'+i,c.label,c.title,c.focus+' '+c.lv],
    ...c.steps.map(([name,desc,b],j)=>['act'+i+'/step'+j,c.label,name,desc+' '+(b??'')]),
