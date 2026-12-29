@@ -1,5 +1,6 @@
+import {slots} from './loadouts';
 import {ChapterLinks,AuraGuide,stones} from './chapters';
-import {SocketPlan,GearLab,chapterTips,stagesByLevel,journal,leagueRoute,slots} from './field';
+import {GearLab,chapterTips,stagesByLevel,journal,leagueRoute} from './field';
 import {routeNodes} from './route';
 import {branches,stages,allocated,validate} from './paths';
 import {Component, HostListener, Input, signal} from '@angular/core';
@@ -25,7 +26,7 @@ const paths: Record<string,string> = {
 };
 @Component({selector:'ic',template:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path [attr.d]="paths[name]"/></svg>'})
 class Icon { @Input() name=''; paths=paths }
-@Component({selector:'exile-guide',imports:[Icon,ChapterLinks,AuraGuide,SocketPlan,GearLab],templateUrl:'./guide.html'})
+@Component({selector:'exile-guide',imports:[Icon,ChapterLinks,AuraGuide,GearLab],templateUrl:'./guide.html'})
 class App {
  nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
  passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
@@ -53,7 +54,7 @@ class App {
   ['skills/mechanics','機制','凋零與衰敗','紫色裂紋 靈魂抽取 持續傷害 光環'],
   ...stones.map((s,i)=>['act'+i+'/links','串法',chapters[i].label+'技能與工匠石',s]),
   ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],
-  ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈 清晰 延長持續時間 保留'],
+  ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈 9級精魂寶石 清晰 延長持續時間 保留'],
   ['passives/points','天賦','123 點分配',routeNodes.map(n=>n[2]).join(' ')],
   ['gear/shop','裝備','商店搜尋與比較','Regex 抗性 跑速'],
   ...Object.entries(journal).flatMap(([key,list])=>list.map((x,i)=>[key+'/note'+i,'實戰',x[0],x.join(' ')])),

@@ -1,7 +1,8 @@
-import {Component,Input} from '@angular/core';
-import {slots} from './field';
+import {Component,Input,Output,EventEmitter} from '@angular/core';
+import {setup,visible,recommend,names,instructions,Row} from './loadouts';
+import {build} from './data';
 export const stones=[
- '第一章｜未查到固定低階石。兩孔就能打完本章，先留石給靈魂吸取。',
+ '第一章｜未查到固定低階石。兩孔就能打完本章，先留到第二章給骸骨風暴。',
  '第二章｜低階石。原作者列掩埋神殿（Buried Shrines）的賽季獎勵，先看瓦雷克任務面板。一般戰役另有輪替點，順路找骨坑、凱斯城、失落之城其中一處，不是三張各一顆。',
  '第三章｜低階石。回高塔營地前的風沙沼澤，找兩隻相鄰的稀有怪，擊敗後開旁邊的寶箱。若已拿過，不必反覆重刷。再查第二章賽季獎勵。',
  '第四章｜高階石。原作者列尼加卡努（Ngakanu）賽季獎勵，先看任務面板。拿到後先開靈魂吸取第四孔。',
@@ -10,45 +11,59 @@ export const stones=[
  '輿圖前期｜以地圖掉落或交易補缺，未確認保證掉落的地圖。完美石優先留給長期主力。',
  '輿圖後期｜缺完美石可比較交易價格或繼續刷圖，未確認固定取得點。有第五顆合適輔助再投入。'
 ];
-const phases=[
- {min:1,title:'1–5 等',ids:[1],tip:'海灘用屍術矢，進城刻瘟疫。神秘營區拿火山打王，取得等級 2 寶石再刻纏繞清怪。這三招先裸用，第一顆輔助給瘟疫，第二孔等靈魂吸取有兩顆輔助再補。'},
- {min:6,title:'6–13 等',ids:[0,1],tip:'等級 3 寶石、14 智慧刻靈魂吸取。瘟疫和靈魂吸取打同一隻，打王仍可補火山（不串輔助）。'},
- {min:14,title:'14–30 等',ids:[0,1,2],tip:'28 智慧、等級 5 寶石換骸骨風暴打王。第一顆低階石通常給靈魂吸取。只卡王且還會用很久才先開骸骨風暴。'},
- {min:31,title:'31–40 等',ids:[0,1,2,3,4],tip:'57 智慧、兩顆等級 9 寶石，先雕像再絕望。只有一顆低階石就只開靈魂吸取，其他招用兩孔。若極盛 I 只有一顆，先給骸骨風暴，靈魂吸取第三孔暫放細思施法或留空。'},
- {min:41,title:'41 等起',ids:[0,1,3,4,5],tip:'74 智慧、等級 11 寶石刻靈魂抽取。能穩定引導才換掉骸骨風暴。下一顆低階石先給抽取。若改用撕裂長杖的靈體撕裂，跳過抽取這列，先不投石。'}
-];
-const choices=[[0,1,2],[2,3],[3,4],[4],[4],[4],[4],[4]];
 @Component({selector:'chapter-links',template:`
 <section class="ledger">
-<small>滿血巫妖 · 本站配法</small><h2>本章技能串法</h2>
-@if(options.length>1){<div class="picks">@for(i of options;track i){<button [attr.aria-pressed]="active===i" (click)="pick=i">{{phases[i].title}}</button>}</div>}
-<p>{{phase.tip}}</p>
-<p>左到右依序裝入。綠底是你記錄的孔位，金框是本階段建議補的孔，未開就跳過。羅馬數字代表輔助階級，有低階版本就先用。</p>
-@for(i of phase.ids;track i){<div class="socket"><b>{{slots[i][0]}}</b><div>
-@for(x of row(i);track $index;let j=$index){<span [class.ready]="j<owned(i)" [class.focused]="j>=owned(i)">{{j+1}}　{{x}}</span>}
-</div></div>}
-<div class="socket"><b>凋零光環</b><div><span>1　延長持續時間 I</span><span>2　{{act<2?'留空':'清晰 I（選配）'}}</span></div></div>
-<p>{{spirit[act]}} 若尚未取得第一顆精魂寶石，先略過光環。留空不影響啟動。</p>
-<h3>工匠石去哪拿？</h3><p>{{stones[act]}}</p>
-<p>低階開第三孔，高階開第四孔，完美開第五孔。只算輔助孔。賽季獎勵以當前面板為準。</p>
-<div class="picks"><a href="#skills/sockets">記錄孔數與開孔順序</a><a href="#skills/mechanics">凋零與衰敗</a><a href="#skills/spirit">精魂試算</a></div>
+<small>{{names[act]}}　／　{{act<6?'DEADRABB1T · 2026.12.27':'本站滿血過渡 · 未核實原作者終局頁籤'}}</small>
+<h2>{{planner?'技能與開孔規劃':'本章技能串法'}}</h2>
+@if(planner){<label>查看章節 <select (change)="act=+$any($event.target).value">@for(n of names;track n;let i=$index){<option [value]="i" [selected]="act===i">{{n}}</option>}</select></label>}
+<p>{{info[0]}}</p>
+@if(act<2){
+<div class="picks"><button [attr.aria-pressed]="!alt" (click)="alt=false">貪婪蟲群 · 作者圖示</button><button [attr.aria-pressed]="alt" (click)="alt=true">凋零光環 · 替代</button></div>
+<p>第一章取得精魂後二選一。若已經開凋零光環，不必為了對齊展示圖重新刻蟲群。</p>
+}@else{
+<p><strong>精魂 60｜瀆神串時空鎖鏈</strong>　時空鎖鏈是放進瀆神的主動詛咒，絕望獨立手放。只有 60 精魂先關凋零光環。未打女巫先沿用上一章。只有一個詛咒名額時，打王可暫停瀆神，避免覆蓋絕望。</p>
+<div class="picks">
+@if(act===2){<button [attr.aria-pressed]="branch==='bone'" (click)="branch='bone'">骸骨風暴</button>}
+<button [attr.aria-pressed]="branch==='staff'" (click)="branch='staff'">33 等起 · 撕裂長杖</button>
+<button [attr.aria-pressed]="branch==='extract'" (click)="branch='extract'">41 等起 · 靈魂抽取</button>
+</div>
+<p>33 等可找撕裂長杖，武器自帶的靈體撕裂依可用孔數放輔助，不用工匠石。沒有合適長杖就等 41 等、74 智慧用等級 11 寶石刻靈魂抽取。換好再拔骸骨風暴。</p>
+}
+<div class="picks"><button [attr.aria-pressed]="!limited" (click)="limited=false">{{act>=6?'本站目標':branch==='staff'||alt||act===2&&branch==='extract'?'替代配置':'原作者完整配置'}}</button>
+<button [attr.aria-pressed]="limited" (click)="limited=true">過渡 · 依我的孔數</button></div>
+<p>{{limited?'只列裝得下的輔助，兩孔取捨為本站建議。':'綠底為已記錄孔位，金框為尚缺孔位。表格是目標組合，實際先後看下方開孔建議。'}} 沒拿到 II 階先用 I 階。每招預設兩孔，可直接更改。</p>
+@for(row of rows;track row[0]){
+ <div class="socket"><label><b>{{row[0]}}</b>
+ @if(row.length>1){<br><select [attr.aria-label]="row[0]+'孔數'" (change)="counts[row[0]]=+$any($event.target).value;updated.emit()">@for(n of [2,3,4,5];track n){<option [value]="n" [selected]="n===owned(row)">{{n}} 孔</option>}</select>}</label>
+ <div>@for(x of visible(row,act,owned(row),limited);track x;let j=$index){<span [class.ready]="j<owned(row)" [class.focused]="j>=owned(row)">{{j+1}}　{{x}}</span>}@empty{<small>無指定輔助</small>}</div></div>
+}
+<h3>下一顆工匠石給誰？</h3>
+<div class="picks">@for(t of ['低階 · 3 孔','高階 · 4 孔','完美 · 5 孔'];track t;let i=$index){<button [attr.aria-pressed]="tier===i" (click)="tier=i">{{t}}</button>}</div>
+<p aria-live="polite"><strong>{{recommend(act,rows,counts,tier+3)}}</strong></p>
+<p>作者指定第二章第一顆低階給骸骨風暴，第二顆給靈魂吸取。第四章第一顆高階給靈魂吸取。若已換招，跳過不再使用的技能。工匠石只算輔助插槽。</p>
+<p>{{stones[act]}}</p>
+<h3>寶石養成順序</h3>
+<p><b>輔助調整</b>　{{info[1]}}</p><p><b>技能等級</b>　{{info[2]}}</p><p><b>品質</b>　{{info[3]}}</p>
+@if(branch==='staff'){<p>長杖路線略過骸骨風暴與靈魂抽取的投資，優先比較武器自帶技能等級。</p>}
+@if(act>0){<details><summary>武器組怎麼設定？</summary>
+<p>第二章累積 8 點武器組天賦後，第一組裝混沌法術等級與傷害武器，第二組裝物理法術等級武器。在技能面板展開各招設定，靈魂吸取、瘟疫只勾第一組，骸骨風暴、屍術矢只勾第二組。交替施放，檢查武器是否切換與精魂是否足夠。</p>
+<p>第四章作者以第一組放靈魂吸取、瘟疫、雕像，第二組手放絕望。只有一把好武器可先用全部法術等級，技能保持共用。本站天賦圖示範共用點法，沒有強制分組。</p></details>}
+<div class="picks"><a href="#skills/spirit">精魂試算</a><a href="#skills/mechanics">凋零與衰敗</a>
+@if(act<6){<a [href]="source" target="_blank" rel="noopener">核對原作者 {{act>=3?'第四章至戰役結束':names[act]}} ↗</a>}</div>
 </section>`})
 export class ChapterLinks{
+ @Input() planner=false;
  @Input() level=1;
  @Input() counts:Record<string,number>={};
- private chapter=0;
- @Input() set act(a:number){this.chapter=a;this.pick=-1}
+ @Output() updated=new EventEmitter<void>();
+ chapter=0;branch='bone';alt=false;limited=false;tier=0;
+ @Input() set act(a:number){this.chapter=a;this.alt=false;this.branch=a<3?'bone':'extract';this.tier=a>=6?2:a>=3?1:0}
  get act(){return this.chapter}
- slots=slots;stones=stones;phases=phases;pick=-1;
- spirit=['弗雷索恩擊敗迷霧之王，使用獎勵後有 30 精魂。','30 精魂先留給光環，清晰 I 會超額。','阿札克泥沼打尹娜杜克後由 30 升到 60，再考慮清晰 I。','60 精魂先維持光環，回魔夠就不必放清晰 I。',...Array(4).fill('第五章凋落陵墓擊敗凋落憎惡後達 100。預設維持光環與手動絕望。清圖改瀆神串時空鎖鏈時，注意保留和詛咒上限。')];
- get options(){return choices[this.act]}
- get active(){return this.pick>=0?this.pick:this.options.filter(i=>phases[i].min<=this.level).at(-1)??this.options[0]}
- get phase(){return phases[this.active]}
- owned(i:number){return this.counts[slots[i][0]]||2}
- row(i:number){
- const goal=[this.act>=6?5:this.act>=3?4:this.act>=1?3:2,this.act>=5?3:2,2,this.act>=4?3:2,2,this.act>=4?4:3][i];
- if(this.active===0)return [slots[i][1]];return slots[i].slice(1,1+Math.max(goal,this.owned(i))).filter(x=>!['停投','留石'].includes(x)).map(x=>this.act>=5&&['極速苦痛 I','極盛 I'].includes(x)?x+'I':x);
- }
+ names=names;stones=stones;visible=visible;recommend=recommend;
+ get info(){return instructions[Math.min(3,this.act)]}
+ get rows(){return setup(this.act,this.branch,this.alt)}
+ owned(row:Row){return this.counts[row[0]]||2}
+ get source(){return build+(this.act?'?ws-ngf5-f7d82102-7e77-4a44-ad24-33b67e8ae7bf=activeVariantId%2C'+Math.min(this.act+1,4):'')}
 }
 @Component({selector:'aura-guide',template:`
 <section class="ledger" id="mechanics">
@@ -58,15 +73,16 @@ export class ChapterLinks{
 <p><strong>衰敗不用開，也不占精魂。</strong> 瘟疫與靈魂吸取造成持續傷害時還會在敵人身上累積衰敗。它本身不扣血，凋零光環也不會幫你累積。觀察敵人身上的紫色裂紋，完全衰敗代表可供消耗至少 3 秒。</p>
 <p>清怪先瘟疫，再對同一隻放靈魂吸取，死亡時把減益傳給附近敵人。41 等前不用管衰敗。之後打王先放雕像和絕望、掛上兩招，走位等裂紋出現。王收招才靠近引導靈魂抽取，衰敗耗盡就失去額外傷害，王要出招就先停。遠距替代是靈體撕裂。</p>
 </section>
-<section class="ledger" id="spirit"><h2>光環可以串輔助嗎？</h2>
+<section class="ledger" id="spirit"><h2>精魂保留與第三章換光環</h2>
 <p>可以。在技能面板打開凋零光環的輔助孔，把相容的輔助寶石放進去，再確認光環已啟動。精魂是常駐技能占用的額度，關掉就歸還，不會每秒扣。剩餘 0 但光環亮著很正常。</p>
-<p><strong>第一孔 · 延長持續時間 I</strong>　延長敵人身上的凋零，讓不同層有更多時間重疊。以 6 秒、30% 更多持續時間為例，每次變 7.8 秒。光環本身仍持續開啟。</p>
+<p><strong>第三章優先換瀆神</strong>　等級 9 精魂寶石刻瀆神，另刻時空鎖鏈放進去，讓周圍敵人減速。每個插入的詛咒基礎保留 60。絕望另外手放，只有一個詛咒名額時打王先停掉瀆神。</p><h3>凋零光環的輔助</h3><p><strong>第一孔 · 延長持續時間 I</strong>　延長敵人身上的凋零，讓不同層有更多時間重疊。以 6 秒、30% 更多持續時間為例，每次變 7.8 秒。光環本身仍持續開啟。</p>
 <p><strong>第二孔 · 清晰 I（選配）</strong>　幫助回魔，另保留 10 精魂。只有 30 時先留空。取得無魂型態後，先比較插入前後的每秒魔力回復，再決定要不要留。</p>
 <div class="picks">@for(n of [30,60,100];track n){<button [attr.aria-pressed]="total===n" (click)="total=n">{{n}} 精魂</button>}</div>
-<label><input type="checkbox" [checked]="on" (change)="on=!on"> 凋零光環 30</label>　
-<label><input type="checkbox" [checked]="clarity" (change)="clarity=!clarity"> 串清晰 I +10</label>
-<p aria-live="polite"><strong>需求 {{cost}}　·　{{cost>total?'差 '+(cost-total)+'，請先拆清晰 I':'剩餘 '+(total-cost)}}</strong></p>
-<p>此處只試算這組光環，關閉時輔助也不占用。第一章迷霧之王 +30、第三章尹娜杜克 +30、第五章凋落憎惡 +40。換武器後若無法啟動，檢查該組裝備提供的精魂、其他常駐技能和輔助的保留值。</p>
+<div class="picks"><label><input type="checkbox" [checked]="curse" (change)="curse=!curse"> 瀆神＋時空鎖鏈 60</label>
+<label><input type="checkbox" [checked]="on"  (change)="on=!on"> 凋零光環 30</label>　
+<label><input type="checkbox" [disabled]="!on" [checked]="clarity" (change)="clarity=!clarity"> 串清晰 I +10</label></div>
+<p aria-live="polite"><strong>需求 {{cost}}　·　{{cost>total?'差 '+(cost-total)+(curse&&on?'，先關閉凋零光環':curse?'，先取得 60 精魂':'，先拆清晰 I'):'剩餘 '+(total-cost)}}</strong></p>
+<p>此處只算勾選的基礎保留，未計裝備、效率及其他輔助，關閉時輔助也不占用。第一章迷霧之王 +30、第三章尹娜杜克 +30、第五章凋落憎惡 +40。換武器後若無法啟動，檢查該組裝備提供的精魂、其他常駐技能和輔助的保留值。</p>
 <p>資料核對　<a class="gold" href="https://poe2db.tw/tw/Withered">凋零</a> · <a class="gold" href="https://poe2k.com/db/patch-notes/1.0/general">衰敗</a> · <a class="gold" href="https://poe2db.tw/tw/Spirit">精魂</a> · <a class="gold" href="https://poe2db.tw/tw/Withering_Presence">光環</a> · <a class="gold" href="https://hiddenstat.gg/poe2/zh-tw/items/clarity-i">清晰 I</a></p>
 </section>`})
-export class AuraGuide{total=30;on=true;clarity=false;get cost(){return this.on?(this.clarity?40:30):0}}
+export class AuraGuide{total=60;on=false;curse=true;clarity=false;get cost(){return (this.curse?60:0)+(this.on?(this.clarity?40:30):0)}}
