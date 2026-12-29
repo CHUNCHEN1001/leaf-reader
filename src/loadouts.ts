@@ -11,21 +11,40 @@ const extract:Row=['靈魂抽取','極速苦痛 II','毒辣','細思施法','萌
 const rend:Row=['靈體撕裂','審慎','極速苦痛 II','毒辣','混沌專精','精神錯亂'];
 const aura:Row=['凋零光環','延長持續時間 I'];
 const campaign:Row[]=[[...drain,'細思施法'],...late,extract];
-const maps:Row[]=[[...drain,'細思施法','混沌專精'],...late,extract];
+const curse:Row=['瀆神','時空鎖鏈','緩速強度','儀式詛咒','增幅光環 II'];
+const maps:Row[]=[
+ ['靈魂吸取','連鎖 III','極速苦痛 II','毒辣','審慎','細思施法'],
+ ['瘟疫','釋放','效率 II','衰敗','秘能波動','疾速施法 II'],
+ ['黑暗雕像','應急圖騰 II','效率 II','過剩 II','凋零之觸','集中範圍'],
+ ['靈魂抽取','極速苦痛 II','細思施法','毒辣','精神錯亂','審慎'],curse,
+ ['絕望','增強詛咒','腐朽咒術','德瑞的毀滅','末日厄運','效率 II'],
+ ['凋零光環','延長持續時間 II'],
+ ['咒符之力','增幅光環 II','延長持續時間 II'],
+ ['恢復期','冷卻時間恢復 II','延長持續時間 II']
+];
+const low:Row[]=[
+ ['靈魂吸取','連鎖 III','細思施法','極盛 II','極速苦痛 II','審慎'],
+ ['黑暗雕像','沃拉娜的圍攻','處刑 III','凋零之觸','應急圖騰 II','效率 II'],
+ ['瘟疫','釋放','疾速施法 II','混沌冰凍','增幅光環 II','秘能波動'],
+ ['靈魂抽取','極速苦痛 II','毒辣','細思施法','審慎','精神錯亂'],
+ ['絕望','德瑞的毀滅','增強詛咒','效率 II','腐朽咒術','末日厄運'],curse,
+ ['凋零光環','延長持續時間 II','清晰 I'],
+ ['恢復期','延長持續時間 II','冷卻時間恢復 II','烏特雷的星座','疾速施法 II']
+];
 export const sets:Row[][]=[
  [['瘟疫','釋放','增幅光環 I'],['纏繞'],['火山','萌發 I'],['靈魂吸取','極速苦痛 I','連鎖 I'],...early,['骸骨風暴','萌發 I','極盛 I']],
  [['靈魂吸取','極速苦痛 II','連鎖 II','極盛 I'],['瘟疫','釋放','增幅光環 I'],['骸骨風暴','極盛 I','萌發 I','細思施法'],...early],
  [drain,...late,['骸骨風暴','極盛 II','細思施法','萌發 I'],['屍術矢']],
- campaign,campaign,campaign,maps,maps
+ campaign,campaign,campaign,maps,low
 ];
 export const slots=[...sets.flat(),aura,rend];
-export const names=['第一章','第二章','第三章','第四章','第五章','第六章','終局前期','終局後期'];
+export const names=['第一章','第二章','第三章','第四章','第五章','第六章','終局前期 · 滿血','終局後期 · 低血選配'];
 export function setup(act:number,branch:string,alternative:boolean):Row[]{
  return sets[act].map(row=>{
   if(act<2 && alternative && row[0]==='貪婪蟲群')return aura;
   if(act>=2 && ['骸骨風暴','靈魂抽取'].includes(row[0])){
    if(branch==='staff')return rend;
-   if(branch==='extract')return extract;
+   if(act<6&&branch==='extract')return extract;
   }
   return row;
  });
@@ -40,7 +59,7 @@ export function visible(row:Row,act:number,count:number,limited:boolean){
 export function recommend(act:number,rows:Row[],counts:Record<string,number>,target:number){
  if(act===0)return '第一章先留石，第二章再投資。';
  if(target===5&&act<6)return '戰役頁沒有指定完美石順序，建議留到終局。';
- const priority=target===3?['骸骨風暴','靈魂吸取','靈魂抽取','黑暗雕像','瀆神','瘟疫']:['靈魂吸取','靈魂抽取'];
+ const priority=act>=6?['靈魂吸取','靈魂抽取','黑暗雕像','瘟疫','絕望','瀆神','恢復期']:target===3?['骸骨風暴','靈魂吸取','靈魂抽取','黑暗雕像','瀆神','瘟疫']:['靈魂吸取','靈魂抽取'];
  for(const skill of priority){
   const row=rows.find(x=>x[0]===skill);
   if(!row||row.length<=target||(counts[skill]||2)>=target)continue;

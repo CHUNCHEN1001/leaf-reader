@@ -38,3 +38,13 @@ assert.deepEqual(visible(second[0],1,2,true),['極速苦痛 II','極盛 I']);
 assert.equal(third.find(r=>r[0]==='瀆神')[1],'時空鎖鏈');
 assert.ok(!setup(2,'staff',false).some(r=>r[0]==='骸骨風暴'));
 for(const i of [3,4,5])assert.match(recommend(i,setup(i,'extract',false),{},4),/靈魂吸取.*細思施法/);
+const full=setup(6,'extract',false), low=setup(7,'extract',false);
+assert.equal(full.length,9);
+assert.equal(low.length,8);
+assert.equal(full[0][5],'細思施法');
+assert.equal(low[0][5],'審慎');
+assert.equal(low[1][2],'處刑 III');
+for(const i of [6,7]){
+ assert.equal(setup(i,'extract',false).find(r=>r[0]==='靈魂抽取').length,6);
+ assert.ok(setup(i,'staff',false).some(r=>r[0]==='靈體撕裂'));
+}

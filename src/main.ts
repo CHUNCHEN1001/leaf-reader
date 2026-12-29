@@ -51,6 +51,8 @@ class App {
  setLevel(n:number){this.level=Math.min(100,Math.max(1,Math.floor(n)||1));this.save()}
  ranges=[0,13,20,29,39,46,55,63,75,84,97,105,114,123];
  entries=[
+  ['act6/links','終局','滿血技能與配裝','EARLY ENDGAME Mental Alacrity Spiral into Mania 珠寶 咒符之力 恢復期'],
+  ['act7/links','終局','低血轉型與天賦','ENDGAME LOW LIFE Final Barrage 艾雅面紗 活栓 阿茲里的蔑視 強化屏障 壓血 塗油'],
   ['skills/mechanics','機制','凋零與衰敗','紫色裂紋 靈魂抽取 持續傷害 光環'],
   ...stones.map((s,i)=>['act'+i+'/links','串法',chapters[i].label+'技能與工匠石',s]),
   ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],

@@ -49,6 +49,7 @@
  }
  </div>
  <div class="heading"><h2><ic name="gem"/>流派速查</h2><div class="rule"></div></div>
+ <a class="ext" href="#act6/links">滿血終局 · 9 組技能與配裝 →</a><a class="ext" href="#act7/links">低血轉型 · 8 組技能與天賦 →</a>
  <a class="ext" href="#atlas">終局指南 · 換界石與兩位仲裁者 →</a>
  <a class="ext" href="#league">賽季攻略 · 瓦爾克拉斯征服者 →</a>
  <div class="quick">@for(n of nav.slice(1,5);track n[0];let i=$index){<a [href]="'#'+n[0]"><i class="sprite" [style.backgroundPosition]="sprite([2,5,6,7][i])"></i>{{n[1]}}<ic name="next"/></a>}</div>
@@ -96,6 +97,7 @@
    @for(p of plans;track p[0]){<details [open]="plan===p"><summary>Lv.{{p[0]}}　{{p[1]}}</summary><p>{{p[2]}}</p><strong>{{p[3]}}</strong></details>}
 </section>
   }
+  @if(['gear','passives','atlas','skills','sources'].includes(page)){<div class="picks"><a href="#act6/links">滿血終局 · 技能與裝備</a><a href="#act7/links">低血轉型 · 天賦與換裝</a></div>}
   @if(page==='gear'){<gear-lab id="shop"/>}
   @if(page==='league'){<section class="ledger"><h2>戰役任務速查</h2><p>按章節回找瓦雷克。英文保留任務原名，依面板確認所需補給和器械。</p>
    @for(b of battles;track b[0];let i=$index){<details [id]="'battle'+i" [open]="act===i"><summary>{{i+1}}　{{b[0]}}</summary><p>{{b[1]}}</p><a class="gold" [href]="'#act'+i">回本章 →</a></details>}</section>}
@@ -220,7 +222,7 @@
     }
    }
    @case('sources'){
-    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.29 核對 · 戰役依原作者 ACT 1 至 ACT 4–Endgame；終局兩個獨立頁籤未核實，本站提供滿血過渡配置。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
+    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.29 核對 · 戰役依原作者 ACT 1 至 ACT 4–Endgame；終局依 EARLY ENDGAME 與 ENDGAME（LOW LIFE）技能表及文字。逐點圖為本站滿血示範。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
     <p>天賦頁會檢查 123 點連線與效果差異，並透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
     @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
    }
