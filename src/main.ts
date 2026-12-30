@@ -1,4 +1,5 @@
-import {slots} from './loadouts';
+import {AuthorTree} from './tree-view';
+import {slots,profile,mode,variant,need,available,recommend,setup} from './loadouts';
 import {ChapterLinks,AuraGuide,stones} from './chapters';
 import {GearLab,chapterTips,stagesByLevel,journal,leagueRoute} from './field';
 import {routeNodes} from './route';
@@ -26,12 +27,33 @@ const paths: Record<string,string> = {
 };
 @Component({selector:'ic',template:'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path [attr.d]="paths[name]"/></svg>'})
 class Icon { @Input() name=''; paths=paths }
-@Component({selector:'exile-guide',imports:[Icon,ChapterLinks,AuraGuide,GearLab],templateUrl:'./guide.html'})
+@Component({selector:'exile-guide',imports:[AuthorTree,Icon,ChapterLinks,AuraGuide,GearLab],templateUrl:'./guide.html'})
 class App {
  nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
  passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
  branches=branches;stages=stages;allocated=allocated;stage=0; valid=signal(true);
  page='home'; index=-1; anchor=''; drawer=false; query=''; local=true;
+ prefs=profile();
+ get treeStage(){if(/^tree[0-5]$/.test(this.anchor))return Number(this.anchor.slice(-1));return this.act>=6?this.prefs.low?5:4:Math.min(3,this.act)}
+ get changedProfile(){return JSON.stringify(this.prefs)!==JSON.stringify(profile())}
+ goTab(i:number){location.hash='skills/'+['config','sockets','spirit','mechanics'][i]}
+ get tab(){return this.anchor==='spirit'?2:this.anchor==='sockets'?1:/^(mechanics|season|g[0-9]|note)/.test(this.anchor)?3:0}
+ get totalSpirit(){return available(this.prefs)}
+ get demand(){
+  const raw=need(this.act,this.prefs);
+  if(this.act<2&&!this.prefs.alt)return raw;
+  const cols=this.act<2?[1]:this.act<6?[0]:this.prefs.low?[0,1,2,3]:[0,1,2];
+  return cols.reduce((n,i)=>n+(this.prefs.override[this.prefs.weapon*4+i]??[60,30,30,10][i]),0)
+ }
+ get weaponHint(){return this.prefs.staff?'靈體撕裂遠距消耗衰敗。換杖時確認技能等級、孔數與失去法器後的護盾。':'法杖搭配高護盾法器，41 等後可在安全空檔引導靈魂抽取。'}
+ get priority(){
+  const a=variant(this.act,this.prefs),rows=setup(a,mode(a,this.prefs),this.prefs.alt);
+  for(const t of (a>=6?[5,4,3]:a>=3?[4,3]:[3])){
+   const msg=recommend(a,rows,this.holes,t);
+   if(msg.includes('開至'))return ['低階','高階','完美'][t-3]+'工匠石 · '+msg;
+  }return '先保留工匠石。'
+ }
+ setSpirit(v:number){this.prefs.extra[this.prefs.weapon]=Math.max(0,Math.floor(v||0));this.save()}
  key='exile-codex.1.0'; done=new Set<string>(); last=0;
  status=signal(''); stats=signal<Record<string,string>>({}); busy=signal(false);
  gemIndex:Record<string,number>=Object.fromEntries(gems.map((g,i)=>[g[1],i]));
@@ -51,8 +73,12 @@ class App {
  setLevel(n:number){this.level=Math.min(100,Math.max(1,Math.floor(n)||1));this.save()}
  ranges=[0,13,20,29,39,46,55,63,75,84,97,105,114,123];
  entries=[
+  ['passives/author','天賦','原作者六階段天賦差異','武器組 低血 Final Barrage 退點'],
+  ['skills/config','武器','凋零法杖與混沌弩箭','Chaos Bolt 凋零之觸 疾速施法'],
+  ['gear/endgear','裝備','終局珠寶與符文','詞綴 插槽 項鍊'],
+
   ['act6/links','終局','滿血技能與配裝','EARLY ENDGAME Mental Alacrity Spiral into Mania 珠寶 咒符之力 恢復期'],
-  ['act7/links','終局','低血轉型與天賦','ENDGAME LOW LIFE Final Barrage 艾雅面紗 活栓 阿茲里的蔑視 強化屏障 壓血 塗油'],
+  ['act7/switch','終局','低血轉型與天賦','ENDGAME LOW LIFE Final Barrage 艾雅面紗 活栓 阿茲里的蔑視 強化屏障 壓血 塗油'],
   ['skills/mechanics','機制','凋零與衰敗','紫色裂紋 靈魂抽取 持續傷害 光環'],
   ...stones.map((s,i)=>['act'+i+'/links','串法',chapters[i].label+'技能與工匠石',s]),
   ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],
@@ -88,12 +114,22 @@ class App {
  constructor(){
    try{
     const s=JSON.parse(localStorage.getItem(this.key)||'{}');
+    if(s.prefs){
+      const v=s.prefs;
+      for(const k of ['staff','low','limited','third','alt','bolt'] as const)this.prefs[k]=v[k]===true;
+      this.prefs.base=[0,30,60,100].includes(v.base)?v.base:0;
+      this.prefs.weapon=v.weapon===1?1:0;
+      this.prefs.extra=[0,1].map(i=>Math.max(0,Number(v.extra?.[i])||0));
+      this.prefs.override=Array.isArray(v.override)?v.override.slice(0,8):[];
+      this.prefs.checks=Array.isArray(v.checks)?v.checks.slice(0,5):[];
+    }
     if(Array.isArray(s.done))this.done=new Set(s.done);
     if(Number.isInteger(s.level)&&s.level>0&&s.level<=100)this.level=s.level;
     for(const [name] of slots)if([2,3,4,5].includes(s.holes?.[name]))this.holes[name]=s.holes[name];
     if(Array.isArray(s.earned)){this.earned=new Set(s.earned);this.migrated=!!s.migrated}
     else if(this.done.size){this.migrated=true;this.earned=new Set(this.rewards.filter(r=>this.has(r.i,r.j)).map(r=>r.id))}
     this.act=Number.isInteger(s.act)&&chapters[s.act]?s.act:(chapters[s.last]?s.last:0);
+    if(!s.prefs)this.prefs.base=this.total('精魂');
     if(Number.isInteger(s.last)&&chapters[s.last])this.last=s.last;
    }catch{this.local=false}
    this.route();
@@ -108,7 +144,7 @@ class App {
    document.title=(this.c?.title||this.current[1])+' · 巫妖開荒指南';
    if(this.page==='passives'&&!this.status())this.sync();
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
-     const el=a?document.getElementById(a):null;
+     const el=a?document.getElementById(/^tree[0-5]$/.test(a)?'author':a):null;
      if(el instanceof HTMLDetailsElement)el.open=true; if(el)el.scrollIntoView({block:el.offsetHeight>innerHeight*0.65?'start':'center'});else window.scrollTo(0,0);
    }));
  }
@@ -131,11 +167,11 @@ class App {
    const dialog=document.querySelector('dialog')!;
    dialog.showModal();dialog.querySelector('input')!.focus();
  }
- save(){try{localStorage.setItem(this.key,JSON.stringify({done:[...this.done],last:this.last,level:this.level,act:this.act,earned:[...this.earned],migrated:this.migrated,holes:this.holes}))}catch{this.local=false}}
+ save(){try{localStorage.setItem(this.key,JSON.stringify({prefs:this.prefs,done:[...this.done],last:this.last,level:this.level,act:this.act,earned:[...this.earned],migrated:this.migrated,holes:this.holes}))}catch{this.local=false}}
  has(i:number,j:number){return this.done.has(i+'-'+j)}
  count(i:number){return chapters[i].steps.filter((_,j)=>this.has(i,j)).length}
  toggle(i:number,j:number){const k=i+'-'+j;this.has(i,j)?this.done.delete(k):this.done.add(k);this.last=i;this.save()}
- reset(){this.holes={};this.earned.clear();this.migrated=false;this.level=1;this.act=0;this.done.clear();this.last=0;this.save()}
+ reset(){this.prefs=profile();this.holes={};this.earned.clear();this.migrated=false;this.level=1;this.act=0;this.done.clear();this.last=0;this.save()}
  scene(i:number){return (i%2)*100+'% '+Math.floor(i/2)*100/3+'%'}
  sprite(i:number){return (i%3)*50+'% '+Math.floor(i/3)*50+'%'}
  url(name:string){return db+name.replaceAll(' ','_')}

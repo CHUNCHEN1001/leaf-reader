@@ -7,7 +7,7 @@
   @for(n of nav.slice(0,7);track n[0]){
    <a [href]="'#'+n[0]" [class.selected]="page===n[0]"><ic [name]="n[2]"/>{{n[1]}}</a>
   }
-  <div class="sub">章節速查</div>
+  <a href="#skills/spirit"><ic name="gem"/>精魂與光環</a><a href="#act7/switch"><ic name="star"/>終局轉型</a><div class="sub">章節速查</div>
   @for(ch of chapters;track ch.title;let i=$index){
    <a class="jump" [class.selected]="index===i" [href]="'#act'+i">
    <span class="num" [class.finished]="count(i)===ch.steps.length">@if(count(i)===ch.steps.length){<ic name="check"/>}@else if(i<6){{{['I','II','III','IV','V','VI'][i]}}}@else{<ic [name]="i===6?'compass':'star'"/>}</span>
@@ -31,9 +31,20 @@
  <small>我的角色　／　僅此瀏覽器</small><div class="picks">
  <label>等級 <input type="number" min="1" max="100" [value]="level" (change)="setLevel(+$any($event.target).value);$any($event.target).value=level"></label>
  <label>進度 <select [value]="act" (change)="act=+$any($event.target).value;save()">@for(ch of chapters;track ch.title;let i=$index){<option [value]="i" [selected]="i===act">{{ch.label}}</option>}</select></label></div>
- <h2>{{plan[1]}}</h2><p>{{plan[2]}}</p><strong>{{plan[3]}}</strong>
- @if(nextPlan){<p>下一階段 · Lv.{{nextPlan[0]}}　{{nextPlan[1]}}</p>}
- <div class="picks"><a [href]="nextStep">接續行程 →</a><a [href]="'#act'+act+'/links'">本章完整串法</a><a href="#skills/sockets">技能開孔</a><a href="#passives/points">天賦 {{budget}} 點</a><a href="#rewards">精魂 {{total('精魂')}} / 100</a><a href="#gear/shop">比較裝備</a></div>
+<div class="picks">
+<label>終局 <select [value]="prefs.low?'low':'full'" (change)="prefs.low=$any($event.target).value==='low';save()"><option value="full">滿血</option><option value="low">低血</option></select></label>
+<label>武器 <select [value]="prefs.staff?'staff':'wand'" (change)="prefs.staff=$any($event.target).value==='staff';save()"><option value="wand">法杖＋法器</option><option value="staff">撕裂長杖</option></select></label>
+<label><input type="checkbox" [checked]="prefs.limited" (change)="prefs.limited=!prefs.limited;save()"> 只看現有孔數</label></div>
+<div class="picks"><label>戰役精魂 <select [value]="prefs.base" (change)="prefs.base=+$any($event.target).value;save()">@for(n of [0,30,60,100];track n){<option [value]="n" [selected]="prefs.base===n">{{n}}</option>}</select></label>
+<label>武器組 {{prefs.weapon+1}} 額外精魂 <input type="number" min="0" [value]="prefs.extra[prefs.weapon]" (change)="setSpirit(+$any($event.target).value)"></label></div>
+<h2>{{act>=6?(prefs.low?'低血終局':'滿血終局'):act>=2&&prefs.staff?'撕裂長杖':plan[1]}}</h2>
+<p>{{act>=6||act>=2&&prefs.staff?weaponHint:plan[2]}}</p>
+@if(act>=2&&prefs.staff&&level<33){<p>未滿 33 等，先保留骸骨風暴。長杖設定供預覽。</p>}
+<p><strong>{{priority}}</strong></p>
+@if(act===2&&(holes['靈魂吸取']||2)<3){<p>缺低階石可查第三章風沙沼澤，再查第二章掩埋神殿。</p>}
+<p><a class="gold" href="#skills/spirit">精魂 {{totalSpirit}} ／ 基礎目標 {{demand}} →</a>　{{totalSpirit < demand?'還差 '+(demand-totalSpirit):'基礎額度足夠'}}。實際保留請用試算頁。</p>
+@if(act===2&&level<41&&!prefs.staff){<p>41 等、74 智慧可改靈魂抽取。</p>}
+ <div class="picks"><a [href]="nextStep">接續行程 →</a><a [href]="'#act'+act+'/links'">本章完整串法</a><a href="#skills/sockets">技能開孔</a><a href="#passives/points">天賦 {{budget}} 點</a><a href="#rewards">獎勵精魂 {{total('精魂')}} / 100</a><a href="#gear/shop">比較裝備</a></div>
  @if(missing;as r){<a class="gold" href="#rewards">待核對 · {{r.name}}　{{r.label}} →</a>}
  </section>
  <div class="heading"><h2><ic name="map"/>章節攻略</h2><div class="rule"></div>
@@ -49,7 +60,7 @@
  }
  </div>
  <div class="heading"><h2><ic name="gem"/>流派速查</h2><div class="rule"></div></div>
- <a class="ext" href="#act6/links">滿血終局 · 9 組技能與配裝 →</a><a class="ext" href="#act7/links">低血轉型 · 8 組技能與天賦 →</a>
+ <a class="ext" href="#act6/links">終局技能 · 滿血／低血 →</a><a class="ext" href="#act7/switch">低血轉型檢查 →</a>
  <a class="ext" href="#atlas">終局指南 · 換界石與兩位仲裁者 →</a>
  <a class="ext" href="#league">賽季攻略 · 瓦爾克拉斯征服者 →</a>
  <div class="quick">@for(n of nav.slice(1,5);track n[0];let i=$index){<a [href]="'#'+n[0]"><i class="sprite" [style.backgroundPosition]="sprite([2,5,6,7][i])"></i>{{n[1]}}<ic name="next"/></a>}</div>
@@ -61,8 +72,12 @@
   <section class="banner"><div class="art" [style.backgroundPosition]="scene(index)"></div><div class="eyebrow">{{c.label}}　/　Lv. {{c.lv}}</div><h1>{{c.title}}</h1><p>{{c.focus}}</p></section>
   <a class="ext" [href]="index===4?'#league/stuck':index>=6?'#league/base':'#league'">征服者 · {{index===4?'永恆僕從卡關':index>=6?'據點與城堡攻防':'招兵、補給與部署'}} →</a>
   <section class="ledger"><small>本章容易漏掉</small><p>{{tips[index]}}</p>
-  <div class="picks"><a href="#skills/sockets">工匠石順序</a><a href="#rewards">獎勵核對</a><a [href]="index<5?'#league/battle'+index:'#atlas'">{{index<5?'本章賽季任務':'輿圖規劃'}}</a></div></section>
-  <chapter-links style="display:block;scroll-margin-top:80px" id="links" [act]="index" [level]="level" [counts]="holes" (updated)="save()"/>
+  <div class="picks"><a [href]="'#act'+index+'/links'">本章技能與開孔</a><a href="#rewards">獎勵核對</a><a [href]="index<5?'#league/battle'+index:'#atlas'">{{index<5?'本章賽季任務':'輿圖規劃'}}</a></div></section>
+  @if(index>=6){<section class="ledger" id="switch"><h2>終局轉型</h2><p>滿血可一路玩到 100。低血需要先備妥裝備與永生。切換後會記住偏好，選低血後可展開下方轉型檢查。</p><div class="picks">
+<label>終局 <select [value]="prefs.low?'low':'full'" (change)="prefs.low=$any($event.target).value==='low';save()"><option value="full">滿血</option><option value="low">低血</option></select></label>
+<label>武器 <select [value]="prefs.staff?'staff':'wand'" (change)="prefs.staff=$any($event.target).value==='staff';save()"><option value="wand">法杖＋法器</option><option value="staff">撕裂長杖</option></select></label>
+<label><input type="checkbox" [checked]="prefs.limited" (change)="prefs.limited=!prefs.limited;save()"> 只看現有孔數</label></div><a class="gold" [href]="prefs.low?'#passives/tree5':'#passives/tree4'">比對原作者天賦 →</a></section>}
+  <chapter-links [p]="prefs" style="display:block;scroll-margin-top:80px" id="links" [act]="index" [level]="level" [counts]="holes" (updated)="save()"/>
   <div class="columns">
    <section>
     <div class="heading"><h2><ic name="map"/>行程清單</h2><div class="rule"></div><small>{{count(index)}} / {{c.steps.length}}</small></div>
@@ -75,11 +90,12 @@
    </section>
    <section id="kit" [class.targeted]="anchor==='kit'">
     <div class="heading"><h2><ic name="compass"/>本階段重點</h2><div class="rule"></div></div>
-    <div class="panel"><h3>戰鬥技巧</h3><p>{{c.tip}}</p>
-     @for(id of c.gems;track id){@let g=gemIndex[id];<a class="gemline" [href]="'#skills/g'+g"><i class="sprite" [style.backgroundPosition]="sprite(g)"></i>{{gems[g][0]}}<ic name="next"/></a>}
-     <h3><a href="#passives">天賦順序 <ic name="next"/></a></h3><p>{{c.talent}}</p>
+    <div class="panel"><h3>戰鬥技巧</h3><p>{{prefs.staff&&index>=2?weaponHint:c.tip}}</p>
+     @if(prefs.staff&&index>=2){<a class="gold" href="https://poe2db.tw/tw/Soulrend">靈體撕裂 ↗</a>}
+     @for(id of (prefs.staff&&index>=2?['Essence_Drain','Contagion','Dark_Effigy']:c.gems);track id){@let g=gemIndex[id];<a class="gemline" [href]="'#skills/g'+g"><i class="sprite" [style.backgroundPosition]="sprite(g)"></i>{{gems[g][0]}}<ic name="next"/></a>}
+     <h3><a [href]="'#passives/tree'+(index>=6?(prefs.low?5:4):index>=3?3:index)">作者天賦 <ic name="next"/></a></h3><p>{{prefs.low&&index>=6?'確認低血條件，再依原作者配置調整 Final Barrage。':c.talent}}</p>
      <div class="chips">@for(n of c.nodes;track n){<a [href]="'#passives/p'+n">{{passives[n][0]}}</a>}</div>
-     <h3><a href="#gear">換裝重點 <ic name="next"/></a></h3><p>{{c.gear}}</p>
+     <h3><a href="#gear">換裝重點 <ic name="next"/></a></h3><p>{{prefs.staff&&index>=2?'撕裂長杖先看混沌等級、法術傷害與施速，胸甲優先高護盾。':c.gear}}</p>
      <a class="ext" [href]="index<6?db+'Act_'+(index+1):atlas" target="_blank" rel="noopener">完整流程 <ic name="out"/></a>
      @if(index===0){<a class="ext" [href]="db+'Forged_in_Blood'" target="_blank" rel="noopener">鑄於鮮血 <ic name="out"/></a>}
     </div>
@@ -90,19 +106,19 @@
  }@else{
   <div class="heading"><h1><ic [name]="current[2]"/>{{current[1]}}</h1><div class="rule"></div></div>
   @if(page==='skills'){
-   <div class="picks"><a href="#skills/sockets">開孔順序</a><a href="#skills/season">第一章前七顆輔助</a><a href="#skills/mechanics">凋零與衰敗</a><a href="#skills/spirit">精魂試算</a><a href="#skills/g0">六招串法</a></div>
-   <aura-guide/>
-   <chapter-links style="display:block;scroll-margin-top:80px" id="sockets" [planner]="true" [act]="act" [level]="level" [counts]="holes" (updated)="save()"/>
-   <section class="ledger"><h2>等級與換招</h2>
-   @for(p of plans;track p[0]){<details [open]="plan===p"><summary>Lv.{{p[0]}}　{{p[1]}}</summary><p>{{p[2]}}</p><strong>{{p[3]}}</strong></details>}
-</section>
+   <div class="picks">@for(t of ['技能配置','開孔規劃','精魂與光環','機制與操作'];track t;let i=$index){<button [attr.aria-pressed]="tab===i" (click)="goTab(i)">{{t}}</button>}</div>
+   <div class="picks"><label>進度 <select [value]="act" (change)="act=+$any($event.target).value;save()">@for(ch of chapters;track ch.title;let i=$index){<option [value]="i" [selected]="i===act">{{ch.label}}</option>}</select></label><a href="#home/profile">角色設定</a></div>
+   @if(tab<2){
+    <chapter-links [p]="prefs" [sockets]="tab===1" [planner]="true" [act]="act" [level]="level" [counts]="holes" (updated)="save()"/>
+   }@else{<aura-guide [p]="prefs" [act]="act" [spirit]="tab===2" (updated)="save()"/>}
   }
-  @if(['gear','passives','atlas','skills','sources'].includes(page)){<div class="picks"><a href="#act6/links">滿血終局 · 技能與裝備</a><a href="#act7/links">低血轉型 · 天賦與換裝</a></div>}
+  @if(['gear','passives','atlas','skills','sources'].includes(page)){<div class="picks"><a href="#act6/links">終局技能與裝備</a><a href="#act7/switch">低血轉型檢查</a></div>}
   @if(page==='gear'){<gear-lab id="shop"/>}
   @if(page==='league'){<section class="ledger"><h2>戰役任務速查</h2><p>按章節回找瓦雷克。英文保留任務原名，依面板確認所需補給和器械。</p>
    @for(b of battles;track b[0];let i=$index){<details [id]="'battle'+i" [open]="act===i"><summary>{{i+1}}　{{b[0]}}</summary><p>{{b[1]}}</p><a class="gold" [href]="'#act'+i">回本章 →</a></details>}</section>}
   @if(page==='passives'){
-  <div class="picks"><a href="#passives/points">逐點清單</a><a href="#passives/note0">昇華門票</a><a href="#passives/core">核心圖與版本核對</a></div>
+  <author-tree [stage]="treeStage"/>
+  <div class="picks"><a href="#passives/points">本站滿血逐點清單</a><a href="#passives/note0">昇華門票</a><a href="#passives/core">核心圖與版本核對</a></div>
   <section class="ledger" id="points"><small>滿血版 · 本站示範</small><h2>可用 {{budget}} / 123 點</h2>
   <p>Lv.{{level}} 減一，加已勾選的 {{total('天賦')}} 點任務獎勵。以兩套武器共用為例，未計昇華。<a class="gold" href="#home/profile">設定等級</a> · <a class="gold" href="#rewards">補登任務</a></p>
   <p>前 63 點對應下方核心圖，之後延伸護盾、施速與混沌。依 GGG 節點連線規劃，非作者逐點匯出。金色編號在預算內。從指定編號分岔，0 是女巫起點。能力值先補裝備與技能缺口，否則選智慧。</p>
@@ -135,24 +151,10 @@
     <h3>查證與討論</h3>
     @for(r of leagueSources;track r[2]){<a class="ext" [href]="r[2]" target="_blank" rel="noopener">{{r[1]}} ↗</a>}
    }
-   @case('skills'){
-    <div class="combos">@for(co of combos;track co[0]){<article class="panel"><h3>{{co[0]}}</h3><strong>{{co[1]}}</strong><p>{{co[2]}}</p></article>}</div>
+   @case('skills'){@if(tab===3){
+    <div class="combos">@for(co of combos;track co[0]){<article class="panel"><h3>{{co[0]}}</h3><strong>{{prefs.staff&&co[0]==='第四章起'?'黑暗雕像 → 靈魂吸取 → 瘟疫 → 靈體撕裂':co[1]}}</strong><p>{{prefs.staff&&co[0]==='第四章起'?weaponHint:co[2]}}</p></article>}</div>
     <div class="heading" id="season"><h2>巫妖流派實戰筆記</h2><div class="rule"></div></div>
-    <p>2026.12.29 更新 · <a class="gold" href="#skills/g0">跳到技能用法 ↓</a></p>
-    <details class="panel" open>
-     <summary>第一章｜只有一顆輔助，先給誰？</summary>
-     <p>先讓瘟疫搭配釋放。還沒取得靈魂吸取時，用瘟疫配纏繞清怪，火山打王。赤谷打完鐵鏽之王後，角色達 6 等、智慧 14 就用等級 3 技能寶石刻靈魂吸取。</p>
-     <strong>依拿到輔助寶石的順序分配</strong>
-     <ol><li>瘟疫裝釋放。</li><li>靈魂吸取裝極速苦痛 I。</li><li>靈魂吸取補連鎖 I。</li><li>瘟疫補增幅光環 I。</li><li>貪婪蟲群配 Corrosion，或凋零光環配延長持續時間 I。</li><li>骸骨風暴裝萌發 I。</li><li>骸骨風暴補極盛 I。</li></ol>
-     <p>尚未解鎖對應技能就先留寶石。新招備齊後，升級先給靈魂吸取，再來是瘟疫、骸骨風暴。後續依上方分章表換輔助。</p>
-     <a class="gold" [href]="build" target="_blank" rel="noopener">DEADRABB1T · 第一章配置 ↗</a>
-    </details>
-    <details class="panel">
-     <summary>31–41 等｜清怪很快，打王卻刮痧？</summary>
-     <p>31 等、智慧 57 時，先用兩顆等級 9 技能寶石取得黑暗雕像和絕望。放雕像後立刻讓王吃到靈魂吸取和瘟疫，補絕望。王跑出範圍就移動雕像。還沒有消耗衰敗的技能時，保留骸骨風暴。</p>
-     <p>41 等、智慧 74 且有等級 11 技能寶石時可試靈魂抽取。靈魂吸取和瘟疫會累積衰敗，凋零光環不能代替這一步。等王大招結束才靠近短暫引導，王再抬手就走。若一直被迫中斷，試下方遠距方案。</p>
-     <a class="gold" href="https://poe2db.tw/tw/Soul_Extraction" target="_blank" rel="noopener">查靈魂抽取機制 ↗</a>
-    </details>
+    <p>2026.12.30 更新 · <a class="gold" href="#skills/g0">跳到技能用法 ↓</a></p>
     <details class="panel">
      <summary>終局｜法杖＋法器，還是撕裂長杖？</summary>
      <p><strong>常破盾或法器很好</strong>　先留單手法杖與法器，用靈魂抽取打王。部分玩家偏好這套的護盾和技能等級，但需要貼近引導。</p>
@@ -165,10 +167,17 @@
     <p>第三章取得 60 精魂後優先使用瀆神＋時空鎖鏈。<a class="gold" href="#skills/sockets">查看本章輔助與開孔順序 →</a></p>
     @for(g of gems;track g[0];let i=$index){
      <article class="item" [id]="'g'+i" [class.targeted]="anchor==='g'+i"><i class="sprite" [style.backgroundPosition]="sprite(i)"></i>
-     <div><small>{{g[2]}}</small><h3><a [href]="db+g[1]" target="_blank" rel="noopener">{{g[0]}} <ic name="out"/></a></h3><p>{{g[4]}}</p></div></article>
+     <div><small>{{g[2]}}</small><h3><a [href]="db+g[1]" target="_blank" rel="noopener">{{g[0]}} <ic name="out"/></a></h3><p>{{g[3]}}</p></div></article>
     }
    }
+   }
    @case('gear'){
+    <p><strong>目前武器</strong>　{{weaponHint}}</p><section class="ledger" id="endgear"><h2>終局裝備、珠寶與插槽</h2>
+<p>先換高護盾胸甲，Flowing Raiment 可補回魔。頭盔選阿茲里的蔑視，優先高生命轉護盾數值，汙染雙孔留到後期。手、鞋、腰帶先護盾，再抗性、生命。</p>
+<p>攻擊先升武器和項鍊。撕裂長杖依序看混沌技能等級、更多法術傷害、施速、凋零效果。項鍊找混沌等級、固定護盾、百分比護盾，再看法傷或施速。戒指找混沌傷害、施速、抗性與生命。</p>
+<p>珠寶前綴選最大護盾與法術或混沌傷害，常破盾可改充能速度或提早充能。後綴選施速，搭配回魔或護盾暈眩門檻。打王可補凋零效果。</p>
+<p>作者插槽範例：單手法杖用全法術 +1 與 Greater Iron Rune，法器用 Atmohua’s Soul Core of Retreat，胸甲用 Greater Iron Rune，頭用 Talisman of Egrin，手用 Fenumus’ Rune of Draining，鞋用 Iron Rune。缺混抗先看 Soul Core of Tacati。</p></section>
+
     <p>先確認換裝後仍能穿齊裝備、使用全部技能，再比較生存與清怪速度。</p>
     @for(g of gear;track g[0];let i=$index){<article class="item" [id]="'e'+i" [class.targeted]="anchor==='e'+i"><i class="sprite" [style.backgroundPosition]="sprite(g[3])"></i><div><h3>{{g[0]}}</h3><strong>{{g[1]}}</strong><p>{{g[2]}}</p></div></article>}
     <a class="ext" href="#league/forge">鑄於鮮血與腥紅樹脂 <ic name="right"/></a>
@@ -214,7 +223,7 @@
     }
    }
    @case('rewards'){
-    <p>天賦 {{total('天賦')}} / 24　·　精魂 {{total('精魂')}} / 100。獎勵與行程分開，使用獎勵後再勾選。</p>
+    <p>天賦 {{total('天賦')}} / 24　·　獎勵精魂 {{total('精魂')}} / 100。獎勵與行程分開，使用獎勵後再勾選。</p>
     @if(migrated){<div class="ledger">舊行程已帶入，請逐項核對合併獎勵。<button class="gold" (click)="migrated=false;save()">已核對</button></div>}
     @for(ch of chapters.slice(0,6);track ch.title;let i=$index){
      <div class="heading"><h2>{{ch.label}} · {{ch.title}}</h2><div class="rule"></div></div>
@@ -222,7 +231,7 @@
     }
    }
    @case('sources'){
-    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.29 核對 · 戰役依原作者 ACT 1 至 ACT 4–Endgame；終局依 EARLY ENDGAME 與 ENDGAME（LOW LIFE）技能表及文字。逐點圖為本站滿血示範。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
+    <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.30 核對 · 戰役依原作者 ACT 1 至 ACT 4–Endgame；終局依 EARLY ENDGAME 與 ENDGAME（LOW LIFE）技能表及文字。六份匯出檔依 GGG 識別碼對照。123 點順序為本站滿血示範。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
     <p>天賦頁會檢查 123 點連線與效果差異，並透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
     @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
    }
@@ -241,6 +250,6 @@
 <dialog #progressDialog><div class="results">
  <div class="dialoghead"><h2>我的進度</h2><button (click)="progressDialog.close()" aria-label="關閉"><ic name="x"/></button></div>
  @for(ch of chapters;track ch.title;let i=$index){<a [href]="'#act'+i" (click)="progressDialog.close()">{{ch.title}}<small>{{count(i)}} / {{ch.steps.length}}</small><ic name="next"/></a>}
- <div class="dialoghead"><small>角色與勾選僅保存在本機</small><button (click)="confirmReset.showModal()" [disabled]="!done.size&&!earned.size&&level===1&&act===0&&!hasHoles">重設進度</button></div></div>
+ <div class="dialoghead"><small>角色與勾選僅保存在本機</small><button (click)="confirmReset.showModal()" [disabled]="!done.size&&!earned.size&&level===1&&act===0&&!hasHoles&&!changedProfile">重設進度</button></div></div>
 </dialog>
 <dialog #confirmReset><div class="results"><h3>清除角色設定、技能孔數、獎勵與行程？</h3><p>清除後無法還原。</p><div class="dialoghead"><button (click)="confirmReset.close()">取消</button><button class="gold" (click)="reset();confirmReset.close()">確認清除</button></div></div></dialog>
