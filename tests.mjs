@@ -48,9 +48,9 @@ for(const i of [6,7]){
  assert.equal(setup(i,'extract',false).find(r=>r[0]==='靈魂抽取').length,6);
  assert.ok(setup(i,'staff',false).some(r=>r[0]==='靈體撕裂'));
 }
-import {trees,nodes,compare} from './src/author.ts';
+import {trees,nodes,compare,rawTrees,cost,extraAttributes,isolated,allocatedGroups} from './src/author.ts';
 import {profile,mode,variant,available,need} from './src/loadouts.ts';
-assert.deepEqual(trees.map(t=>t.map(g=>g.length)),[[20,0,0,0],[43,0,0,0],[54,0,0,4],[61,21,24,4],[88,24,24,8],[102,24,24,8]]);
+assert.deepEqual(rawTrees.map(t=>t.map(g=>g.length)),[[20,0,0,0],[43,0,0,0],[54,0,0,4],[61,21,24,4],[88,24,24,8],[102,24,24,8]]);
 for(const [stage,t] of trees.entries()){
  const all=t.flat();
  assert.equal(new Set(all).size,all.length);
@@ -58,7 +58,7 @@ for(const [stage,t] of trees.entries()){
  for(const group of [1,2]){
   const ids=[54447,...t[0],...t[group]],seen=new Set([54447]);
   for(const _ of ids)for(const id of ids)for(const to of nodes[id][3])if(ids.includes(to)&&(seen.has(id)||seen.has(to))){seen.add(id);seen.add(to)}
-  assert.deepEqual(ids.filter(id=>!seen.has(id)),stage===1?[61419]:[]);
+  assert.deepEqual(ids.filter(id=>!seen.has(id)),[]);
  }
 }
 assert.ok(compare(4,5)[0].add.includes(2999));
@@ -71,3 +71,12 @@ pref.weapon=1;assert.equal(available(pref),143);
 assert.equal(mode(2,pref),'staff');
 assert.match(recommend(6,full,{},5),/可直接/);
 assert.match(recommend(6,setup(6,'staff',false),{'靈魂吸取':5},5),/靈體撕裂/);
+
+assert.deepEqual(trees.map(cost),[20,40,54,83,109,120]);
+assert.deepEqual(allocatedGroups.map(cost),[20,41,54,83,109,120]);
+assert.deepEqual(isolated,[[],[61419],[],[],[],[]]);
+assert.deepEqual(extraAttributes[5],[56935,34058,47976,59538,31765,59093]);
+assert.equal(cost(rawTrees[5]),126);
+assert.equal(cost(rawTrees[1]),43);
+assert.ok(!compare(0,1)[0].add.includes(61419));
+assert.ok(compare(0,1,true)[0].add.includes(61419));
