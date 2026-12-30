@@ -94,7 +94,6 @@
      @if(prefs.staff&&index>=2){<a class="gold" href="https://poe2db.tw/tw/Soulrend">靈體撕裂 ↗</a>}
      @for(id of (prefs.staff&&index>=2?['Essence_Drain','Contagion','Dark_Effigy']:c.gems);track id){@let g=gemIndex[id];<a class="gemline" [href]="'#skills/g'+g"><i class="sprite" [style.backgroundPosition]="sprite(g)"></i>{{gems[g][0]}}<ic name="next"/></a>}
      <h3><a [href]="'#passives/tree'+(index>=6?(prefs.low?5:4):index>=3?3:index)">作者天賦 <ic name="next"/></a></h3><p>{{prefs.low&&index>=6?'確認低血條件，再依原作者配置調整 Final Barrage。':c.talent}}</p>
-     <div class="chips">@for(n of c.nodes;track n){<a [href]="'#passives/p'+n">{{passives[n][0]}}</a>}</div>
      <h3><a href="#gear">換裝重點 <ic name="next"/></a></h3><p>{{prefs.staff&&index>=2?'撕裂長杖先看混沌等級、法術傷害與施速，胸甲優先高護盾。':c.gear}}</p>
      <a class="ext" [href]="index<6?db+'Act_'+(index+1):atlas" target="_blank" rel="noopener">完整流程 <ic name="out"/></a>
      @if(index===0){<a class="ext" [href]="db+'Forged_in_Blood'" target="_blank" rel="noopener">鑄於鮮血 <ic name="out"/></a>}
@@ -118,13 +117,7 @@
    @for(b of battles;track b[0];let i=$index){<details [id]="'battle'+i" [open]="act===i"><summary>{{i+1}}　{{b[0]}}</summary><p>{{b[1]}}</p><a class="gold" [href]="'#act'+i">回本章 →</a></details>}</section>}
   @if(page==='passives'){
   <author-tree [stage]="treeStage"/>
-  <div class="picks"><a href="#passives/points">本站滿血逐點清單</a><a href="#passives/note0">昇華門票</a><a href="#passives/core">核心圖與版本核對</a></div>
-  <section class="ledger" id="points"><small>滿血版 · 本站示範</small><h2>可用 {{budget}} / 123 點</h2>
-  <p>Lv.{{level}} 減一，加已勾選的 {{total('天賦')}} 點任務獎勵。以兩套武器共用為例，未計昇華。<a class="gold" href="#home/profile">設定等級</a> · <a class="gold" href="#rewards">補登任務</a></p>
-  <p>前 63 點對應下方核心圖，之後延伸護盾、施速與混沌。依 GGG 節點連線規劃，非作者逐點匯出。金色編號在預算內。從指定編號分岔，0 是女巫起點。能力值先補裝備與技能缺口，否則選智慧。</p>
-  @for(end of ranges.slice(1);track end;let i=$index){<details [open]="budget>ranges[i]&&budget<=end"><summary>{{ranges[i]+1}}–{{end}}　{{routeNodes[end-1][2]}}</summary>
-  @for(n of routeNodes.slice(ranges[i],end);track n[0];let j=$index){<div class="point"><b [class.gold]="ranges[i]+j<budget">{{ranges[i]+j+1}}</b><span>{{n[2]==='Attribute'?'能力值 +5':n[2]}} · 從 {{n[1]}} 接 <small>#{{n[0]}}　{{n[3]}}</small></span></div>}</details>}
-  </section>}
+  <div class="picks"><a href="#passives/note0">昇華門票</a><a href="#passives/core">詞條速查</a></div>}
   @if(notes[page];as group){<section class="ledger"><h2>{{page==='atlas'?'從第一顆換界石到 100 等':'實戰手冊'}}</h2>
   @for(n of group;track n[0];let i=$index){<details [id]="'note'+i" [open]="i===0"><summary>{{n[0]}}</summary>@for(p of n.slice(1);track p){<p>{{p}}</p>}</details>}</section>}
   @switch(page){
@@ -184,39 +177,12 @@
    }
    @case('passives'){
     <p>+5 任意能力值怎麼選？第一章火山、纏繞缺力量就選力量。其餘先補裝備和寶石缺口，需求都滿足再選智慧。換裝後記得重新檢查。</p>
-    <p>從女巫起點往上連。下圖是本站規劃的核心路線，剩餘點數可依裝備補護盾、施放速度與珠寶洞。完整配置可對照 <a class="gold" [href]="build+'#passive-tree'" target="_blank" rel="noopener">原攻略的 Passive Tree ↗</a>，切換對應章節。</p>
     <div class="sync" id="core"><a [href]="treeRepo" target="_blank" rel="noopener">{{status()}} ↗</a><button [disabled]="busy()" (click)="sync()"><ic name="reset"/>更新</button></div>
-    @if(!valid()){<p class="gold">最新資料的連線有異動，圖中保留 1.0 的路線，請對照遊戲確認。</p>}
-    <div class="plan">
-     <svg viewBox="0 0 520 760" role="img" aria-label="女巫起點與十個天賦分支。金色為已連接，亮綠為本段新增。">
-      @for(path of branches;track $index;let k=$index){
-       <g [attr.class]="stage===k?'active':stage>k?'past':''">
-        @for(n of path;track n[0];let j=$index){
-         @if(j){<line [attr.x1]="path[j-1][1]" [attr.y1]="path[j-1][2]" [attr.x2]="n[1]" [attr.y2]="n[2]"/>}
-        }
-        @for(n of path;track n[0];let j=$index){@if(j){<circle [attr.cx]="n[1]" [attr.cy]="n[2]" r="5"/>}}
-       </g>
-      }
-      @for(path of branches;track $index;let k=$index){
-       <g class="target" [class.active]="k===stage" [class.past]="stage>k" (click)="stage=k">
-        <circle [attr.cx]="path.at(-1)![1]" [attr.cy]="path.at(-1)![2]" r="17"/>
-        <text [attr.x]="path.at(-1)![1]" [attr.y]="path.at(-1)![2]+7">{{k+1}}</text>
-       </g>
-      }
-      <circle cx="321" cy="729" r="9" fill="#dcc58d"/><text x="375" y="740">女巫</text>
-     </svg>
-     <div><h3>核心路線 · {{stages[stage]}}</h3><p>綠色為本段新增，金色為前段路線。</p>
-      <div class="selector">
-       @for(p of passives;track p[0];let i=$index){<button [class.active]="i===stage" (click)="stage=i">{{i+1}}　{{p[0]}}</button>}
-      </div>
-      <strong>本段 +{{branches[stage].length-1}} 點　·　累計 {{allocated(stage).length}} 點</strong><p>{{passives[stage][2]}}</p>
-     </div>
-    </div>
     @for(group of [passives,ascend];track $index;let k=$index){
-     <div class="heading"><h2>{{k?'巫妖昇華':'一般天賦'}}</h2><div class="rule"></div></div>
+     <div class="heading"><h2>{{k?'巫妖昇華':'天賦詞條參考 · 非點選順序'}}</h2><div class="rule"></div></div>
      @if(k){<p>第一、二次先建立防禦。第三、四次採滿血清圖配置，依詛咒使用率和珠寶品質決定先後。</p>}
      @for(p of group;track p[0];let i=$index){
-      <article class="node" [id]="'p'+(k*10+i)" [class.targeted]="anchor==='p'+(k*10+i)"><span>{{i+1}}</span><div><small>{{k?'第 '+(i+1)+' 次昇華':stages[i]}}</small>
+      <article class="node" [id]="'p'+(k*10+i)" [class.targeted]="anchor==='p'+(k*10+i)"><span>{{i+1}}</span><div><small>{{k?'第 '+(i+1)+' 次昇華':'詞條參考'}}</small>
       <h3><a [href]="url(p[1])" target="_blank" rel="noopener">{{p[0]}} <ic name="out"/></a></h3><p>{{p[2]}}</p>
       @if(stats()[p[1]]){<details><summary>官方資料 · {{p[1]}}</summary>{{stats()[p[1]]}}</details>}</div></article>
      }
@@ -232,7 +198,7 @@
    }
    @case('sources'){
     <p>台服繁體中文 · 1.0 戰役與終局 · 2026.12.30 核對 · 戰役依原作者 ACT 1 至 ACT 4–Endgame；終局依 EARLY ENDGAME 與 ENDGAME（LOW LIFE）技能表及文字。六份匯出檔依 GGG 識別碼對照。123 點順序為本站滿血示範。等級區間是建議進度。第三、四次昇華與衝等路線採滿血、穩定刷圖取向。</p>
-    <p>天賦頁會檢查 123 點連線與效果差異，並透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
+    <p>天賦頁會以作者匯出檔及 GGG 座標繪圖，並透過 GitHub API 查詢 GGG 最新公開節點的英文效果。繁中說明、配裝與任務為人工整理，改版時以遊戲內描述為準。插圖為原創示意。</p>
     @for(r of refs;track r[2]){<a class="source" [href]="r[2]" target="_blank" rel="noopener"><small>{{r[0]}}</small>{{r[1]}}<ic name="out"/></a>}
    }
   }

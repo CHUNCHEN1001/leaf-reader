@@ -2,8 +2,6 @@ import {AuthorTree} from './tree-view';
 import {slots,profile,mode,variant,need,available,recommend,setup} from './loadouts';
 import {ChapterLinks,AuraGuide,stones} from './chapters';
 import {GearLab,chapterTips,stagesByLevel,journal,leagueRoute} from './field';
-import {routeNodes} from './route';
-import {branches,stages,allocated,validate} from './paths';
 import {Component, HostListener, Input, signal} from '@angular/core';
 import {bootstrapApplication} from '@angular/platform-browser';
 import {db, nav, chapters, refs, build, atlas, treeRepo} from './data';
@@ -31,7 +29,6 @@ class Icon { @Input() name=''; paths=paths }
 class App {
  nav=nav; chapters=chapters; gems=gems; gear=gear; combos=combos; refs=refs;
  passives=passives; ascend=ascend; treeRepo=treeRepo; build=build; db=db; atlas=atlas;
- branches=branches;stages=stages;allocated=allocated;stage=0; valid=signal(true);
  page='home'; index=-1; anchor=''; drawer=false; query=''; local=true;
  prefs=profile();
  get treeStage(){if(/^tree[0-5]$/.test(this.anchor))return Number(this.anchor.slice(-1));return this.act>=6?this.prefs.low?5:4:Math.min(3,this.act)}
@@ -60,7 +57,7 @@ class App {
  holes:Record<string,number>={};
  get hasHoles(){return Object.keys(this.holes).length>0}
  level=1; act=0; earned=new Set<string>(); migrated=false;
- notes=journal; tips=chapterTips; plans=stagesByLevel; battles=leagueRoute; routeNodes=routeNodes;
+ notes=journal; tips=chapterTips; plans=stagesByLevel; battles=leagueRoute;
  leagueSources=refs.filter(r=>/征服者|補兵|卡關|軍閥|陣營|城堡|出兵/.test(r[1]));
  rewards=chapters.slice(0,6).flatMap((c,i)=>c.steps.flatMap(([name,,b],j)=>(b?.split(' ・ ')||[]).map((label,k)=>({i,j,name,label,id:i+'-'+j+'-'+k}))));
  total(type:string){return this.rewards.reduce((sum,r)=>sum+(r.label.startsWith(type)&&this.earned.has(r.id)?Number(r.label.split('+')[1]):0),0)}
@@ -71,7 +68,6 @@ class App {
  get nextStep(){let j=chapters[this.act].steps.findIndex((_,j)=>!this.has(this.act,j));return j<0?'#act'+Math.min(7,this.act+1):'#act'+this.act+'/step'+j}
  claim(id:string){this.earned.has(id)?this.earned.delete(id):this.earned.add(id);this.save()}
  setLevel(n:number){this.level=Math.min(100,Math.max(1,Math.floor(n)||1));this.save()}
- ranges=[0,13,20,29,39,46,55,63,75,84,97,105,114,123];
  entries=[
   ['passives/author','天賦','原作者六階段天賦差異','武器組 低血 Final Barrage 退點'],
   ['skills/config','武器','凋零法杖與混沌弩箭','Chaos Bolt 凋零之觸 疾速施法'],
@@ -83,7 +79,6 @@ class App {
   ...stones.map((s,i)=>['act'+i+'/links','串法',chapters[i].label+'技能與工匠石',s]),
   ['skills/sockets','開孔','工匠石優先順序',slots.flat().join(' ')+' 技能石 開孔 低階 高階 完美 孔位'],
   ['skills/spirit','精魂','30、60、100 精魂','凋零光環 瀆神 時空鎖鏈 9級精魂寶石 清晰 延長持續時間 保留'],
-  ['passives/points','天賦','123 點分配',routeNodes.map(n=>n[2]).join(' ')],
   ['gear/shop','裝備','商店搜尋與比較','Regex 抗性 跑速'],
   ...Object.entries(journal).flatMap(([key,list])=>list.map((x,i)=>[key+'/note'+i,'實戰',x[0],x.join(' ')])),
   ...leagueRoute.map((x,i)=>['league/battle'+i,'征服者',x[0],x[1]]),
@@ -139,7 +134,6 @@ class App {
    this.index=/^act[0-7]$/.test(p)?Number(p[3]):-1;
    this.page=this.c?p:nav.some(n=>n[0]===p)?p:'home';
    this.drawer=false;this.anchor=a||'';
-   if(this.page==='passives'&&/^p[0-9]$/.test(this.anchor))this.stage=+this.anchor.slice(1);
    if(this.c){this.last=this.index;this.save()}
    document.title=(this.c?.title||this.current[1])+' · 巫妖開荒指南';
    if(this.page==='passives'&&!this.status())this.sync();
@@ -191,12 +185,6 @@ class App {
        const file=await fetch(api+'/contents/data.json?ref='+rev.sha,{headers:{Accept:'application/vnd.github.raw+json'},signal});
        if(!file.ok)throw Error();
        const data=await file.json();
-       const changed=routeNodes.filter(([id,parent,name,stats])=>{
-         const n=data.nodes[id], prev=parent?routeNodes[parent-1][0]:54447;
-         return !n||n.name!==name||![...n.in||[],...n.out||[]].includes(String(prev))||
-          (n.stats||[]).join(' · ').replace(/\[([^\]|]+\|)?([^\]]+)\]/g,'$2')!==stats;
-       });
-       this.valid.set(validate(data.nodes)&&!changed.length);
        const nodes=Object.values(data.nodes) as {name:string,stats?:string[]}[];
        const resolved:Record<string,string>={};
        for(const [,name] of [...passives,...ascend]){
@@ -205,7 +193,7 @@ class App {
        }
        if(!Object.keys(resolved).length)throw Error();
        this.stats.set(resolved);
-       this.status.set('GGG 天賦表更新於 '+stamp+'，已比對 '+Object.keys(resolved).length+' / 14 個核心。123 點中差異 '+changed.length+' 處。'+changed.slice(0,5).map(n=>n[2]).join('、'));
+       this.status.set("GGG 公開資料更新於 "+stamp+"，已讀取 "+Object.keys(resolved).length+" 項詞條。");
      }finally{clearTimeout(timer)}
    }catch{this.status.set(Object.keys(this.stats()).length?'更新失敗，保留上次比對。':'暫時無法讀取官方天賦表，以下為 1.0 攻略。')}
    finally{this.busy.set(false)}

@@ -39,7 +39,7 @@ export const stones=[
 <p><a class="gold" href="https://poe2db.tw/us/Final_Barrage">Final Barrage</a> 在低血時增加 20% 施速，滿血時降低 10%。若要回滿血，先在安全處解除護盾鎖血並回復生命，再換回滿血裝與天賦。Wondertrap 是低血稀有度選配。</p>
 <p>項鍊塗油用 Reverberation 擴大瘟疫傳播，偏輸出選 Spaghettification，偏防禦選 Calibration。作者天賦紅線是第一組，綠線是第二組，後者主強化絕望。</p>
 }
-<p>兩版作者均註記 Eldritch Empowerment 可能異常消耗護盾，改用 Rupture the Soul。這是 12/27 攻略的選擇。本站 123 點圖僅示範滿血共用點法。<a class="gold" [href]="source+'#2fa1efc4-54e6-4bc6-9cda-959f5daf4cbb-passive-tree'" target="_blank" rel="noopener">對照原版天賦樹 ↗</a></p>
+<p>兩版作者均註記 Eldritch Empowerment 可能異常消耗護盾，改用 Rupture the Soul。這是 12/27 攻略的選擇。<a class="gold" [href]="source+'#2fa1efc4-54e6-4bc6-9cda-959f5daf4cbb-passive-tree'" target="_blank" rel="noopener">對照原版天賦樹 ↗</a></p>
 <a class="gold" href="#gear/endgear">共用裝備、珠寶與插槽 →</a><h3>武器與精魂</h3>
 <p>第一組放靈魂吸取、瘟疫、黑暗雕像、{{branch==='staff'?'靈體撕裂':'靈魂抽取'}}。第二組手放絕望。{{act===7?'作者天賦文字另提第二組可用咒符之力，但低血技能表未列，故保留八組。':'咒符之力（Sigil of Power）可由鳴響長杖提供。'}}</p>
 <p>作者兩套匯出範例的項鍊都提供 43 精魂，戰役 100 加上後有 143。面板列 60 精魂，只對應凋零光環與恢復期各 30。若瀆神串時空鎖鏈再算 60，基礎合計 {{act===7?'120，清晰 I 再加 10，共 130':'120'}}。請看遊戲實際保留。本站建議只有 100 時先開瀆神與恢復期，靠雕像的凋零之觸補凋零。只有一個詛咒名額時，打王先停瀆神再手放絕望。</p>

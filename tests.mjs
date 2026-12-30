@@ -1,8 +1,6 @@
-import {routeNodes} from './src/route.ts';
 import assert from 'node:assert/strict';
 import {chapters,refs} from './src/data.ts';
 import {gems,passives,ascend} from './src/guide.ts';
-import {branches,allocated,stages} from './src/paths.ts';
 let lv=1;
 for (const c of chapters){
   const [from,to]=c.lv.split('–').map(Number);
@@ -14,20 +12,7 @@ for (const c of chapters){
 assert.equal(lv,101);
 assert.equal(chapters.length,8);
 assert.equal(ascend.length,4);
-assert.equal(passives.length,branches.length);
-assert.equal(stages.length,branches.length);
 for(const [, ,url] of refs)assert.equal(new URL(url).protocol,'https:');
-for (const [i,path] of branches.entries()){
-  const ids=allocated(i);
-  assert.equal(ids.length,new Set(ids).size);
-  assert.ok(i?allocated(i-1).includes(path[0][0]):path[0][0]===54447);
-}
-console.log('Level ranges, references, chapter data and tree continuity passed.');
-
-assert.equal(routeNodes.length,123);
-assert.equal(new Set(routeNodes.map(n=>n[0])).size,123);
-assert.deepEqual(routeNodes.slice(0,63).map(n=>n[0]),allocated(9));
-routeNodes.forEach(([,p],i)=>assert.ok(p>=0&&p<=i));
 const rewards=chapters.slice(0,6).flatMap(c=>c.steps.flatMap(s=>s[2]?.split(' ・ ')||[]));
 for(const [label,total] of [['精魂',100],['天賦',24]])assert.equal(rewards.filter(x=>x.startsWith(label)).reduce((n,x)=>n+Number(x.split('+')[1]),0),total);
 import {setup,visible,recommend} from './src/loadouts.ts';
@@ -80,3 +65,22 @@ assert.equal(cost(rawTrees[5]),126);
 assert.equal(cost(rawTrees[1]),43);
 assert.ok(!compare(0,1)[0].add.includes(61419));
 assert.ok(compare(0,1,true)[0].add.includes(61419));
+import {readFileSync} from 'node:fs';
+const map=JSON.parse(readFileSync('tree.json','utf8'));
+assert.ok(Object.keys(map).length>4900);
+for(const [stage,t] of allocatedGroups.entries()){
+ assert.equal(123-cost(t),[103,82,69,40,14,3][stage]);
+ for(const id of [54447,...t.flat()]){
+  assert.ok(map[id][6]);
+  assert.deepEqual(map[id].slice(0,2),nodes[id].slice(1,3));
+ }
+ for(const group of [1,2,3]){
+  const ids=group===3?[23710,...t[3]]:[54447,...t[0],...t[group]], seen=new Set([ids[0]]);
+  for(let n=-1;n!==seen.size;){
+   n=seen.size;
+   for(const id of ids)for(const j of map[id][2])if(ids.includes(j)&&(seen.has(id)||seen.has(j))){seen.add(id);seen.add(j)}
+  }
+  assert.deepEqual(ids.filter(id=>!seen.has(id)),group===3?[]:isolated[stage]);
+ }
+}
+console.log('Six stages, coordinates, weapon paths and ascendancies passed');
